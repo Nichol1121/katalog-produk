@@ -4,6 +4,14 @@ A back office for the shop, laid out like Olsera with a dropdown menu on the lef
 
 **Open it:** https://nichol1121.github.io/katalog-produk/
 
+## Install on iPhone or iPad
+
+1. Open the link above in **Safari**.
+2. Tap the **Share** button (the square with an arrow pointing up).
+3. Tap **Add to Home Screen**, then **Add**.
+
+BeautyShop then opens full screen from its own pink icon, and works without internet once it has been opened online. On iPhone it has a bottom tab bar (Dasbor, Produk, Kasir, Penjualan, Lainnya). On iPad the cashier screen shows the cart next to the products.
+
 ## Menu
 
 - **Dasbor**: today's sales, transactions and gross profit, the last 7 days, recent transactions, products to restock
@@ -19,8 +27,8 @@ A back office for the shop, laid out like Olsera with a dropdown menu on the lef
   - Penjualan: all sales; cancelling one puts its stock back
   - Pembelian: purchase orders to suppliers; "Terima barang" adds the stock and records a Stok Masuk; mark them paid
   - Pemasukan & Pengeluaran: rent, salaries, electricity and other money in or out
-- **Laporan**: Penjualan (revenue, best sellers, payment methods), Laba Rugi (profit and loss), Stok
+- **Laporan**: Penjualan (revenue, best sellers, payment methods), Laba Rugi (profit and loss), Stok. Each has a **Buat grafik** button that draws a bar or line chart and saves it as a picture
 
 ## Where the data is saved
 
-On github.io, everything is saved only in the browser you use it in (localStorage). Another computer, phone or browser starts empty, and clearing the browser's data deletes it. Use **Ekspor CSV** for backups.
+On github.io, everything is saved only on the device and browser you use it in (localStorage). Another computer, phone or browser starts empty. On iPhone and iPad, the Home Screen app keeps its own data, separate from Safari. Clearing the browser's data deletes it. Use **Ekspor CSV** for backups.
