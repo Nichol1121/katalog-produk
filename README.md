@@ -27,7 +27,8 @@ BeautyShop then opens full screen from its own pink icon, and works without inte
   - Penjualan: all sales; cancelling one puts its stock back
   - Pembelian: purchase orders to suppliers; "Terima barang" adds the stock and records a Stok Masuk; mark them paid
   - Pemasukan & Pengeluaran: rent, salaries, electricity and other money in or out
-- **Laporan**: Penjualan (revenue, best sellers, payment methods), Laba Rugi (profit and loss), Stok. Each has a **Buat grafik** button that draws a bar or line chart and saves it as a picture
+- **Laporan**: Penjualan (revenue, best sellers, payment methods), Laporan Produk, Laba Rugi (profit and loss), Stok.
+  - Laporan Produk has 13 reports, picked from a list like Olsera's: sales by SKU, category, brand and collection (Koleksi), quantity sold, stock on a chosen date, unsold products, remaining stock, stock in, stock out, quantity out, stock movement (start, in, sold, out, adjustments, end) and deleted products (with a Restore button). Columns can be sorted, and every report exports to CSV. Each has a **Buat grafik** button that draws a bar or line chart and saves it as a picture
 
 ## Where the data is saved
 
