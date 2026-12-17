@@ -712,7 +712,7 @@ const ROUTES={
  kasir:{v:'kasir',g:'Transaksi & Pembayaran',t:'Kasir'},
  transaksi:{v:'trx',g:'Transaksi & Pembayaran',t:'Penjualan'},
  pelanggan:{v:'con',g:'Pelanggan & Supplier',t:'Pelanggan',k:'customers'},
- supplier:{v:'con',g:'Pelanggan & Supplier',t:'Supplier',k:'suppliers'},
+ supplier:{v:'con',g:'Pelanggan & Supplier',t:'Supplier',k:'suppliers',nav:'pelanggan'},
  'laporan-penjualan':{v:'lap',g:'Laporan',t:'Penjualan',k:'sales'},
  'laporan-stok':{v:'lap',g:'Laporan',t:'Stok',k:'stock'},
  'laporan-laba-rugi':{v:'lap',g:'Laporan',t:'Laba Rugi',k:'pl'},
@@ -725,7 +725,7 @@ const MENU=[
  {id:'dasbor',label:'Dasbor',icon:'home'},
  {label:'Produk & Inventori',icon:'box',items:[['produk','Produk'],['stok-masuk','Inventori'],['cetak-barcode','Cetak Barcode Produk'],['cetak-label','Cetak Label Harga']]},
  {label:'Marketing',icon:'tag',items:[['crm','CRM'],['voucher','Voucher & Diskon']]},
- {label:'Pelanggan & Supplier',icon:'users',items:[['pelanggan','Pelanggan'],['supplier','Supplier']]},
+ {id:'pelanggan',label:'Pelanggan & Supplier',icon:'users'},
  {label:'Transaksi & Pembayaran',icon:'cash',items:[['kasir','Kasir'],['transaksi','Penjualan'],['pembelian','Pembelian'],['pemasukan-pengeluaran','Pemasukan & Pengeluaran']]},
  {label:'Laporan',icon:'chart',items:[['laporan-penjualan','Penjualan'],['laporan-produk','Laporan Produk'],['laporan-laba-rugi','Laba Rugi'],['laporan-stok','Stok']]}];
 for(const m of MENU)for(const[h,l]of m.items||[])if(!ROUTES[h])ROUTES[h]={v:'soon',g:m.label,t:l,soon:1};
@@ -738,7 +738,7 @@ const permOf=h=>{const r=ROUTES[h];if(!r)return null;if(h==='dasbor')return'dasb
   return{produk:'produk','cetak-barcode':'produk','cetak-label':'produk',crm:'marketing',voucher:'marketing',pelanggan:'kontak',supplier:'kontak',kasir:'kasir',transaksi:'penjualan',pembelian:'pembelian','pemasukan-pengeluaran':'kas'}[h]||null};
 const can=p=>!SRV||SRV.admin||(SRV.perms||[]).includes(p);
 const allowed=h=>can(permOf(h));
-const firstAllowed=()=>['dasbor','kasir',...MENU.flatMap(m=>(m.items||[]).map(x=>x[0]))].find(h=>ROUTES[h]&&!ROUTES[h].soon&&allowed(h));
+const firstAllowed=()=>['dasbor','kasir',...MENU.flatMap(m=>m.items?m.items.map(x=>x[0]):[m.id])].find(h=>ROUTES[h]&&!ROUTES[h].soon&&allowed(h));
 const COLS=['products','moves','sales','customers','suppliers','vouchers','purchases','cash','deleted'];
 const D={},IDX={},refs={},ready=new Set();COLS.forEach(c=>{D[c]=[];IDX[c]=new Map()});
 let ro=false,cur='dasbor',R=ROUTES.dasbor,pending=false;
