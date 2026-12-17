@@ -55,6 +55,7 @@ input,select{min-height:44px;font-size:16px;border:1.5px solid var(--ln);border-
 .gi a{font-weight:500;color:var(--mut);min-height:40px}
 .nav a:hover,.gh:hover{background:var(--hov)}
 .nav a.on{background:var(--tint);color:var(--ink)}.nav a.on svg{color:var(--acc)}
+.srvl{margin-top:10px;padding-top:10px;border-top:1px solid var(--ln)}
 .gi em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;color:var(--mut);border:1px solid var(--ln);border-radius:99px;padding:1px 8px}
 .scrim{display:none}
 @media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{position:fixed;top:0;left:0;bottom:0;width:min(290px,86vw);height:100%;z-index:30;transform:translateX(-102%);transition:transform .2s}.nav-open .side{transform:none}.nav-open .scrim{display:block;position:fixed;inset:0;background:rgb(2 6 23/.6);z-index:25}}
@@ -62,6 +63,7 @@ input,select{min-height:44px;font-size:16px;border:1.5px solid var(--ln);border-
 </style>
   <div class="brand"><span class="logo">B</span><div><b>BeautyShop</b><button type="button" class="slbl" id="staffLbl">Petugas: Admin</button></div></div>
   <nav class="nav" id="nav"></nav>
+  <div class="nav srvl" id="srvl" hidden><a href="pengguna" id="srvUsers" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Pengguna & cadangan</span></a><a href="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/></svg><span>Keluar</span></a></div>
 </aside>
 <div class="scrim" id="scrim"></div>
 
@@ -684,6 +686,7 @@ const upd=(c,id,d)=>write(c+'/'+id,()=>refs[c].doc(id).update(d));
 const delDoc=(c,id)=>write(c+'/'+id,()=>refs[c].doc(id).delete());
 const nid=c=>refs[c].doc().id;
 const strip=p=>{const o={...p};delete o.id;return o};
+const incStock=(pid,delta,extra={})=>{const r=refs.products;if(r&&r.inc)return write('products/'+pid,()=>r.inc(pid,{stock:delta},{...extra,updatedAt:Date.now()}));const p=IDX.products.get(pid);return upd('products',pid,{...extra,stock:(p?+p.stock||0:0)+delta,updatedAt:Date.now()})};
 const adjDoc=(items,note)=>({type:'adjust',no:docNo('ADJ'),date:today(),party:'',note,by:staff,status:'posted',items:items.map(x=>({pid:x.pid,name:x.name,before:x.before,after:x.after,diff:x.after-x.before})),createdAt:Date.now()});
 const busy=()=>{const a=document.activeElement;return!!(a&&a.matches('input,select,textarea')&&a.closest('[data-live]'))};
 
@@ -985,9 +988,9 @@ $('#fM').addEventListener('submit',async e=>{e.preventDefault();if(ro||!refs.mov
   const doc={type,no,date,party:MT[type].party?party:'',note,by,status:'posted',items,totalQty:items.reduce((a,x)=>a+(x.qty||0),0),totalValue:type==='in'?Math.round(items.reduce((a,x)=>a+x.qty*x.cost,0)*100)/100:0,createdAt:Date.now()};
   $('#mS').disabled=true;
   try{await put('moves',id,doc);
-    await pool(items,it=>{const p=IDX.products.get(it.pid);if(!p)return null;const ch={stock:it.after,updatedAt:Date.now()};
+    await pool(items,it=>{const p=IDX.products.get(it.pid);if(!p)return null;if(type==='opname')return upd('products',it.pid,{stock:it.after,updatedAt:Date.now()});const ch={};
       if(type==='in'&&it.cost>0){const b=Math.max(0,it.before);ch.cost=Math.round((b>0?(b*(+p.cost||0)+it.qty*it.cost)/(b+it.qty):it.cost)*100)/100}
-      return upd('products',it.pid,ch)});
+      return incStock(it.pid,type==='out'?-it.qty:it.qty,ch)});
     dM.close();toast(`${MT[type].t} ${no} disimpan`)}catch(x){fail(x)}finally{$('#mS').disabled=false}});
 
 /* detail dialog */
@@ -1014,7 +1017,7 @@ function showSale(id,receipt,obj){const s=obj||IDX.sales.get(id);if(!s)return;co
 function voidSale(id){const s=IDX.sales.get(id);if(!s||s.status==='void'||ro)return;
   askConfirm('Batalkan transaksi ini?',[`${s.no} · ${rp(s.total)}`,'Stok semua produknya akan dikembalikan.'],'Batalkan transaksi',async()=>{
     try{await upd('sales',id,{status:'void',voidAt:Date.now(),voidBy:staff});
-      await pool(s.items||[],x=>{const p=IDX.products.get(x.pid);return p?upd('products',p.id,{stock:(+p.stock||0)+(+x.qty||0),updatedAt:Date.now()}):null});
+      await pool(s.items||[],x=>IDX.products.has(x.pid)?incStock(x.pid,+x.qty||0):null);
       dV.close();toast(`Transaksi ${s.no} dibatalkan, stok dikembalikan.`)}catch(x){fail(x)}})}
 
 /* ================= kasir ================= */
@@ -1075,7 +1078,7 @@ $('#kGo').addEventListener('click',async()=>{if(ro||!refs.sales)return;const err
   const sale={no:docNo('TRX'),at:now,date:today(),customerId:c?c.id:'',customerName:c?c.name:'Pelanggan umum',items:lines.map(({before,...x})=>x),subtotal:sub,voucherId:vo&&vd?vo.id:'',voucherCode:vo&&vd?vo.code:'',voucherDisc:vd,discount:disc,total:tot,
     profit:Math.round((tot-lines.reduce((a,x)=>a+x.cost*x.qty,0))*100)/100,payment:K.pay,paid,change,by:staff,status:'done',createdAt:now};
   $('#kGo').disabled=true;err('');
-  try{await put('sales',id,sale);await pool(lines,x=>upd('products',x.pid,{stock:x.before-x.qty,updatedAt:Date.now()}));
+  try{await put('sales',id,sale);await pool(lines,x=>incStock(x.pid,-x.qty));
     cart=[];K.disc='';K.paid='';K.cust='';K.vo='';rKasir();showSale(id,true,{...sale,id})}catch(x){fail(x)}finally{kTotals()}});
 
 /* ================= transaksi ================= */
@@ -1213,7 +1216,7 @@ function receivePO(id){const po=IDX.purchases.get(id);if(!po||po.status!=='order
     if(!items.length)return toast('Semua produk di PO ini sudah dihapus dari katalog.');
     try{const mid=nid('moves'),no=docNo('IN');
       await put('moves',mid,{type:'in',no,date:today(),party:po.supplier,note:'Dari '+po.no,by:staff,status:'posted',items,totalQty:items.reduce((a,x)=>a+x.qty,0),totalValue:Math.round(items.reduce((a,x)=>a+x.qty*x.cost,0)*100)/100,poId:id,createdAt:Date.now()});
-      await pool(items,it=>{const p=IDX.products.get(it.pid);if(!p)return null;const ch={stock:it.after,updatedAt:Date.now()};if(it.cost>0){const b=Math.max(0,it.before);ch.cost=Math.round((b>0?(b*(+p.cost||0)+it.qty*it.cost)/(b+it.qty):it.cost)*100)/100}return upd('products',it.pid,ch)});
+      await pool(items,it=>{const p=IDX.products.get(it.pid);if(!p)return null;const ch={};if(it.cost>0){const b=Math.max(0,it.before);ch.cost=Math.round((b>0?(b*(+p.cost||0)+it.qty*it.cost)/(b+it.qty):it.cost)*100)/100}return incStock(it.pid,it.qty,ch)});
       await upd('purchases',id,{status:'received',receivedAt:Date.now(),moveId:mid,moveNo:no});dV.close();toast(`Barang ${po.no} diterima, stok bertambah.`)}catch(x){fail(x)}})}
 
 /* ================= pemasukan & pengeluaran ================= */
@@ -1392,7 +1395,7 @@ $('#gPng').addEventListener('click',async()=>{const g=gState;if(!g)return;try{co
 
 /* ================= petugas ================= */
 const setStaffLbl=()=>{$('#staffLbl').textContent='Petugas: '+staff;$('#staffBtn').textContent='Petugas: '+staff};setStaffLbl();
-const askStaff=()=>{$('#s-name').value=staff;dS.showModal();$('#s-name').select()};$('#staffBtn').addEventListener('click',askStaff);$('#staffLbl').addEventListener('click',()=>{document.body.classList.remove('nav-open');askStaff()});
+let SRV=null;const askStaff=()=>{if(SRV)return;$('#s-name').value=staff;dS.showModal();$('#s-name').select()};$('#staffBtn').addEventListener('click',askStaff);$('#staffLbl').addEventListener('click',()=>{document.body.classList.remove('nav-open');askStaff()});
 $('#sX').addEventListener('click',()=>dS.close());
 $('#fStaff').addEventListener('submit',e=>{e.preventDefault();staff=$('#s-name').value.trim()||'Admin';try{localStorage.setItem('bs-staff',staff)}catch{}setStaffLbl();dS.close();render()});
 
@@ -1422,9 +1425,35 @@ function localCol(c){const K2=c==='products'?'katalog-produk-v1':'beautyshop-'+c
   const doc=id=>({id,set:async d=>{m[id]=JSON.parse(JSON.stringify(d));save()},update:async d=>{if(!m[id])throw new Error('missing');m[id]={...m[id],...JSON.parse(JSON.stringify(d))};save()},delete:async()=>{delete m[id];save()}});
   addEventListener('storage',e=>{if(e.key===K2){try{m=JSON.parse(e.newValue||'{}')||{}}catch{m={}}emit()}});
   return{doc:id=>doc(id||Date.now().toString(36)+Math.random().toString(36).slice(2,8)),onSnapshot:f=>{subs.add(f);setTimeout(()=>f(snap()),0);return()=>subs.delete(f)}}}
+/* NAS / server mode: page served by server.py; checks the server for changes every 3 s */
+function serverDB(first){const store={},subs={};COLS.forEach(c=>{store[c]=new Map();subs[c]=new Set()});let rev=0,lost=false;
+  const apply=ch=>{const t=new Set();for(const x of ch||[]){const m=store[x.col];if(!m)continue;if(x.data==null)m.delete(x.id);else m.set(x.id,x.data);t.add(x.col)}return t};
+  const snap=c=>({docs:[...store[c]].map(([id,d])=>({id,data:()=>d})),metadata:{fromCache:false}});
+  const emit=cols=>cols.forEach(c=>{const sn=snap(c);subs[c].forEach(f=>f(sn))});
+  const req=async(method,url,body)=>{const r=await fetch(url,{method,credentials:'same-origin',cache:'no-store',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+    if(r.status===401){location.href='login';throw Object.assign(new Error('login'),{code:'login'})}
+    if(!r.ok){let m='';try{m=(await r.json()).error}catch{}throw Object.assign(new Error(m||'HTTP '+r.status),{code:r.status>=500?'unavailable':'http'})}return r.json()};
+  rev=first.rev;apply(first.changes);
+  const poll=async()=>{if(document.hidden)return;try{const r=await req('GET','api/sync?since='+rev);rev=Math.max(rev,r.rev);emit(apply(r.changes));if(lost){lost=false;note('')}}catch(e){if(e.code!=='login'){lost=true;note('Tidak terhubung ke server BeautyShop. Periksa jaringan ke NAS.')}}};
+  setInterval(poll,3000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll()});
+  const got=(c,id,d)=>{if(d==null)store[c].delete(id);else store[c].set(id,d);emit([c])};
+  const url=(c,id)=>'api/doc/'+c+'/'+encodeURIComponent(id),newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+  return{server:true,collection:c=>({doc:id=>{id=id||newId();return{id,set:async d=>{const r=await req('PUT',url(c,id),d);got(c,id,r.data)},update:async d=>{const r=await req('PATCH',url(c,id),d);got(c,id,r.data)},delete:async()=>{await req('DELETE',url(c,id));got(c,id,null)}}},
+    inc:async(id,incs,extra)=>{const r=await req('PATCH',url(c,id),{...extra,$inc:incs});got(c,id,r.data)},
+    onSnapshot:f=>{subs[c].add(f);setTimeout(()=>f(snap(c)),0);return()=>subs[c].delete(f)}})}}
+async function pickDB(){if(inClaude)return window.claude.use('db').catch(()=>null);
+  if(!/^https?:$/.test(location.protocol))return'local';
+  let wasSrv=false;try{wasSrv=localStorage.getItem('bs-srv')==='1'}catch{}
+  for(let i=0;;i++){try{const r=await fetch('api/sync?since=0',{credentials:'same-origin',cache:'no-store'});
+      if(r.status===401){location.href='login';return new Promise(()=>{})}
+      if(r.ok&&(r.headers.get('content-type')||'').includes('json')){try{localStorage.setItem('bs-srv','1')}catch{}if(i)note('');return serverDB(await r.json())}
+      return'local'}
+    catch{if(!wasSrv)return'local';if(!i)note('Tidak terhubung ke server BeautyShop. Mencoba lagi…');await new Promise(r=>setTimeout(r,3000))}}}
+async function serverMode(){try{const r=await fetch('api/me',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;SRV=await r.json();staff=SRV.name||SRV.user;
+  setStaffLbl();$('#staffBtn').hidden=true;$('#staffLbl').style.cursor='default';$('#srvl').hidden=false;$('#srvUsers').hidden=SRV.role!=='admin';render()}catch{}}
 const timer=setTimeout(()=>{if(ready.size<COLS.length)note('Data belum bisa dimuat sepenuhnya. Periksa koneksi internet.')},10000);
-(inClaude?window.claude.use('db').catch(()=>null):Promise.resolve('local')).then(db=>{
-  $('#lm').hidden=db!=='local';
+pickDB().then(db=>{
+  $('#lm').hidden=db!=='local';if(db&&db.server)serverMode();
   if(!db){clearTimeout(timer);COLS.forEach(c=>ready.add(c));setRO(true);$('#eT').textContent='Data tidak bisa dibuka di sini';$('#eP').textContent='Buka halaman ini saat sudah masuk ke akun Claude untuk melihat dan mengubah data.';render();return}
   for(const c of COLS){const ref=db==='local'?localCol(c):db.collection(c);refs[c]=ref;
     ref.onSnapshot(s=>{D[c]=s.docs.map(x=>({...x.data(),id:x.id}));IDX[c]=new Map(D[c].map(p=>[p.id,p]));
