@@ -467,9 +467,7 @@ const MENU=[
  {label:'Produk & Inventori',icon:'box',items:[['produk','Produk'],['stok-masuk','Inventori'],['cetak-barcode','Cetak Barcode Produk'],['cetak-label','Cetak Label Harga']]},
  {label:'Transaksi & Pembayaran',icon:'cash',items:[['kasir','Kasir'],['transaksi','Daftar Transaksi']]},
  {label:'Pelanggan & Supplier',icon:'users',items:[['pelanggan','Pelanggan'],['supplier','Supplier']]},
- {label:'Laporan',icon:'chart',items:[['laporan-penjualan','Laporan Penjualan'],['laporan-stok','Laporan Stok']]},
- {label:'Marketing',icon:'tag',items:[['crm','CRM'],['voucher','Voucher & Diskon'],['loyalty','Loyalty Point'],['komisi','Komisi']]},
- {label:'Penjualan Online',icon:'bag',items:[['online-order','Online Order'],['toko-online','Toko Online'],['marketplace','Marketplace']]}];
+ {label:'Laporan',icon:'chart',items:[['laporan-penjualan','Laporan Penjualan'],['laporan-stok','Laporan Stok']]}];
 for(const m of MENU)for(const[h,l]of m.items||[])if(!ROUTES[h])ROUTES[h]={v:'soon',g:m.label,t:l,soon:1};
 
 /* ================= state ================= */

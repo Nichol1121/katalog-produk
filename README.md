@@ -14,8 +14,6 @@ A back office for the shop, laid out like Olsera with a dropdown menu on the lef
 - **Pelanggan & Supplier**: contact lists, with how much each customer spent and each supplier delivered
 - **Laporan**: sales (revenue, gross profit, best sellers, payment methods) and stock (value per category, items to restock)
 
-Marketing and Penjualan Online are in the menu but not built yet.
-
 ## Where the data is saved
 
 On github.io, everything is saved only in the browser you use it in (localStorage). Another computer, phone or browser starts empty, and clearing the browser's data deletes it. Use **Ekspor CSV** for backups.
