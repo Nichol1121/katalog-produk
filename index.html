@@ -38,7 +38,7 @@ input,select{min-height:44px;font-size:16px;border:1.5px solid var(--ln);border-
 <script>try{const t=localStorage.getItem('bs-theme');if(t==='light'||t==='dark')document.documentElement.dataset.bsTheme=t}catch{}</script>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
-<body>
+<body class="boot">
 <div class="app">
 
 <aside class="side" id="side" aria-label="Menu utama">
@@ -63,7 +63,7 @@ input,select{min-height:44px;font-size:16px;border:1.5px solid var(--ln);border-
 </style>
   <div class="brand"><span class="logo">B</span><div><b>BeautyShop</b><button type="button" class="slbl" id="staffLbl">Petugas: Admin</button></div></div>
   <nav class="nav" id="nav"></nav>
-  <div class="nav srvl" id="srvl" hidden><a href="pengguna" id="srvUsers" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Pengguna & cadangan</span></a><a href="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/></svg><span>Keluar</span></a></div>
+  <div class="nav srvl" id="srvl" hidden><a href="pengguna" id="srvUsers" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Pengguna & peran</span></a><a href="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/></svg><span>Keluar</span></a></div>
 </aside>
 <div class="scrim" id="scrim"></div>
 
@@ -277,6 +277,7 @@ tr.low .stk{border-color:var(--warn);background:var(--warnbg)}tr.out .stk{border
 <div class="pad">
   <div class="ph"><div><h2 id="conT">Daftar Pelanggan</h2><p class="mut" id="conN"></p></div><span class="sp"></span>
     <label class="srch" style="max-width:340px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="conQ" type="search" placeholder="Cari nama, telepon, email" aria-label="Cari" autocomplete="off"></label>
+    <button class="btn w" id="conImp" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Impor</button>
     <button class="btn pri w" id="conAdd" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Tambah</button></div>
   <div class="scroll"><table class="stack"><thead id="conH"></thead><tbody id="conB" data-live></tbody></table></div>
   <div class="pager" id="conP"></div>
@@ -405,7 +406,7 @@ tr.low .stk{border-color:var(--warn);background:var(--warnbg)}tr.out .stk{border
 <!-- ============ SEGERA HADIR ============ -->
 <section class="view" id="v-soon" hidden>
 <div class="pad"><div class="empty"><svg viewBox="0 0 132 110" aria-hidden="true"><ellipse cx="66" cy="104" rx="56" ry="5" fill="var(--ln)"/><rect x="26" y="30" width="80" height="66" rx="10" fill="var(--pan)" stroke="#d14d6b" stroke-width="3"/><rect x="38" y="46" width="56" height="8" rx="4" fill="#d14d6b"/><rect x="38" y="62" width="40" height="8" rx="4" fill="var(--ln)"/><rect x="38" y="78" width="48" height="8" rx="4" fill="var(--ln)"/></svg>
-  <h2 id="soonT">Segera hadir</h2><p>Menu ini sudah disiapkan seperti di Olsera, tapi isinya belum dibuat di BeautyShop.</p><div class="tools"><a class="btn pri" href="#dasbor">Kembali ke Dasbor</a></div></div></div>
+  <h2 id="soonT">Segera hadir</h2><p id="soonP">Menu ini sudah disiapkan seperti di Olsera, tapi isinya belum dibuat di BeautyShop.</p><div class="tools"><a class="btn pri" id="soonA" href="#dasbor">Kembali ke Dasbor</a></div></div></div>
 </section>
 
 </div>
@@ -425,6 +426,7 @@ dialog label{display:grid;gap:4px;font-size:14px;font-weight:600}dialog label in
 .dact{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
 .prev{margin-top:14px;font-size:15px}.prev:empty{display:none}.prev ul{margin:6px 0 0;padding-left:20px}
 #f-file{width:100%;padding:8px}
+body.boot #nav,body.boot #tabbar,body.boot .view{visibility:hidden}
 .sug{display:flex;flex-direction:column;gap:2px;margin:6px 0 10px}.sug:empty{display:none}
 .sug button{display:flex;justify-content:space-between;gap:10px;text-align:left;min-height:42px;padding:0 12px;border-radius:8px;border:1px solid var(--ln);background:var(--pan);color:var(--ink)}.sug button:hover,.sug button:focus{border-color:var(--em)}
 .items td{vertical-align:middle}.items input{width:110px;min-height:38px;text-align:right}
@@ -568,8 +570,8 @@ dialog label{display:grid;gap:4px;font-size:14px;font-weight:600}dialog label in
 <dialog id="dI" aria-labelledby="iT">
 <form id="fI" novalidate>
   <h2 id="iT">Impor produk</h2>
-  <p>Pilih file Excel (.xlsx) atau CSV, misalnya hasil ekspor produk dari Olsera. Baris judul kolom bisa berisi: Nama produk, Kategori, Brand, SKU, Barcode, Satuan, Stok, Stok minimum, Harga modal atau Harga beli, Harga jual.</p>
-  <p class="mut">Produk dengan barcode, SKU, atau nama yang sama diperbarui, tidak dibuat dua kali.</p>
+  <p id="iD1">Pilih file Excel (.xlsx) atau CSV, misalnya hasil ekspor produk dari Olsera. Baris judul kolom bisa berisi: Nama produk, Kategori, Brand, SKU, Barcode, Satuan, Stok, Stok minimum, Harga modal atau Harga beli, Harga jual.</p>
+  <p class="mut" id="iD2">Produk dengan barcode, SKU, atau nama yang sama diperbarui, tidak dibuat dua kali.</p>
   <input type="file" id="f-file" accept=".xlsx,.xls,.csv,.txt" aria-label="File produk">
   <div class="prev" id="iPrev" role="status"></div>
   <div class="dact"><button type="button" class="btn" id="iX">Batal</button><button class="btn pri" id="iGo" disabled>Impor</button></div>
@@ -660,6 +662,13 @@ for(const m of MENU)for(const[h,l]of m.items||[])if(!ROUTES[h])ROUTES[h]={v:'soo
 
 /* ================= state ================= */
 const inClaude=!!(window.claude&&window.claude.use);
+/* roles: only on the NAS server; elsewhere everything is allowed */
+let SRV=null;
+const permOf=h=>{const r=ROUTES[h];if(!r)return null;if(h==='dasbor')return'dasbor';if(r.v==='inv')return'inventori';if(r.v==='lap')return'laporan';
+  return{produk:'produk','cetak-barcode':'produk','cetak-label':'produk',crm:'marketing',voucher:'marketing',pelanggan:'kontak',supplier:'kontak',kasir:'kasir',transaksi:'penjualan',pembelian:'pembelian','pemasukan-pengeluaran':'kas'}[h]||null};
+const can=p=>!SRV||SRV.admin||(SRV.perms||[]).includes(p);
+const allowed=h=>can(permOf(h));
+const firstAllowed=()=>['dasbor','kasir',...MENU.flatMap(m=>(m.items||[]).map(x=>x[0]))].find(h=>ROUTES[h]&&!ROUTES[h].soon&&allowed(h));
 const COLS=['products','moves','sales','customers','suppliers','vouchers','purchases','cash','deleted'];
 const D={},IDX={},refs={},ready=new Set();COLS.forEach(c=>{D[c]=[];IDX[c]=new Map()});
 let ro=false,cur='dasbor',R=ROUTES.dasbor,pending=false;
@@ -678,6 +687,7 @@ function write(key,fn){const run=async()=>{try{return await fn()}catch(e){if(e&&
 function fail(e){const c=e&&e.code;
   if(c==='invalid_argument'||c==='not_granted'){setRO(true);render();toast('Kamu hanya bisa melihat data ini, tidak bisa mengubahnya.')}
   else if(c==='quota_exceeded')toast('Penyimpanan penuh. Hapus beberapa data lama dulu.');
+  else if(c==='http'&&e.message)toast(e.message);
   else toast('Gagal menyimpan. Periksa koneksi lalu coba lagi.')}
 async function pool(items,fn,prog,n=3){let i=0,done=0;const work=async()=>{while(i<items.length){const it=items[i++];await fn(it);done++;prog&&prog(done)}};
   await Promise.all(Array.from({length:Math.min(n,items.length)},work))}
@@ -713,22 +723,24 @@ let navSet;try{navSet=new Set(JSON.parse(localStorage.getItem('bs-nav')||'[]'))}
 function rNav(){const act=R.nav||cur;
   MENU.forEach((m,i)=>{if(m.items&&m.items.some(([h])=>h===act))navSet.add(i)});
   $('#nav').innerHTML=MENU.map((m,i)=>m.items
-    ?`<div class="grp${navSet.has(i)?' open':''}" data-g="${i}"><button type="button" class="gh" aria-expanded="${navSet.has(i)}">${IC[m.icon]}<span>${esc(m.label)}</span>${IC.chev}</button><div class="gi">${m.items.map(([h,l])=>`<a href="#${h}" class="${h===act?'on':''}">${esc(l)}${ROUTES[h].soon?'<em>Segera</em>':''}</a>`).join('')}</div></div>`
-    :`<a href="#${m.id}" class="${m.id===act?'on':''}">${IC[m.icon]}<span>${esc(m.label)}</span></a>`).join('')}
+    ?(m.items.some(([h])=>allowed(h))?`<div class="grp${navSet.has(i)?' open':''}" data-g="${i}"><button type="button" class="gh" aria-expanded="${navSet.has(i)}">${IC[m.icon]}<span>${esc(m.label)}</span>${IC.chev}</button><div class="gi">${m.items.filter(([h])=>allowed(h)).map(([h,l])=>`<a href="#${h}" class="${h===act?'on':''}">${esc(l)}${ROUTES[h].soon?'<em>Segera</em>':''}</a>`).join('')}</div></div>`:'')
+    :(allowed(m.id)?`<a href="#${m.id}" class="${m.id===act?'on':''}">${IC[m.icon]}<span>${esc(m.label)}</span></a>`:'')).join('')}
 $('#nav').addEventListener('click',e=>{const g=e.target.closest('.gh');if(g){const w=g.parentElement,i=+w.dataset.g,o=!w.classList.contains('open');w.classList.toggle('open',o);g.setAttribute('aria-expanded',o);o?navSet.add(i):navSet.delete(i);try{localStorage.setItem('bs-nav',JSON.stringify([...navSet]))}catch{}return}
   if(e.target.closest('a'))document.body.classList.remove('nav-open')});
 const narrow=matchMedia('(max-width:900px)');
 $('#menuBtn').addEventListener('click',()=>document.body.classList.toggle(narrow.matches?'nav-open':'nav-off'));
 $('#scrim').addEventListener('click',()=>document.body.classList.remove('nav-open'));
-function go(){const h=location.hash.slice(1);cur=ROUTES[h]?h:'dasbor';R=ROUTES[cur];
+function go(){const h=location.hash.slice(1);cur=ROUTES[h]?h:'dasbor';
+  if(!allowed(cur)){const f=firstAllowed();if(f){location.replace('#'+f);return}}
+  R=allowed(cur)?ROUTES[cur]:{v:'soon',t:'Belum ada akses',none:1};
   $$('.view').forEach(v=>{v.hidden=v.id!=='v-'+R.v});
   $('#crumb').innerHTML=R.g?`<span class="cg">${esc(R.g)} / </span><b>${esc(R.t)}</b>`:`<b>${esc(R.t)}</b>`;
-  if(R.v==='soon')$('#soonT').textContent=R.t+' segera hadir';
+  if(R.v==='soon'){$('#soonT').textContent=R.none?'Akun ini belum punya akses menu':R.t+' segera hadir';$('#soonP').textContent=R.none?'Minta Admin toko mencentang menu untuk peran Anda di halaman Pengguna & peran.':'Menu ini sudah disiapkan seperti di Olsera, tapi isinya belum dibuat di BeautyShop.';$('#soonA').hidden=!!R.none}
   document.title=R.t+' · BeautyShop';$$('#tabbar [data-t]').forEach(a=>a.classList.toggle('on',a.dataset.t===cur));
   rNav();render();window.scrollTo(0,0)}
 addEventListener('hashchange',go);
 const TABS=[['dasbor','Dasbor','home'],['produk','Produk','box'],['kasir','Kasir','cash'],['transaksi','Penjualan','list']];
-$('#tabbar').innerHTML=TABS.map(([h,l,i])=>`<a href="#${h}" data-t="${h}">${IC[i]}<span>${l}</span></a>`).join('')+`<button type="button" id="tabMore">${IC.menu}<span>Lainnya</span></button>`;
+const renderTabs=()=>{$('#tabbar').innerHTML=TABS.filter(([h])=>allowed(h)).map(([h,l,i])=>`<a href="#${h}" data-t="${h}"${h===cur?' class="on"':''}>${IC[i]}<span>${l}</span></a>`).join('')+`<button type="button" id="tabMore">${IC.menu}<span>Lainnya</span></button>`};renderTabs();
 $('#tabbar').addEventListener('click',e=>{if(e.target.closest('#tabMore'))document.body.classList.add('nav-open')});
 /* install on iPhone / iPad */
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
@@ -870,12 +882,12 @@ function askDelProducts(ids){if(ro)return;const list=ids.map(id=>IDX.products.ge
       toast(`${nf.format(items.length)} produk dihapus`,()=>pool(items,p=>Promise.all([put('products',p.id,strip(p)),delDoc('deleted',p.id)])))}catch(x){fail(x)}},true)}
 
 /* import / export products */
-const AL={name:['nama produk','nama barang','nama','produk','product name','product','name','item'],sku:['sku','kode produk','kode barang','kode','product code','code'],barcode:['barcode','kode barcode','ean','upc'],category:['kategori','kategori produk','category'],brand:['brand','merek','merk'],koleksi:['koleksi','collection','koleksi produk'],unit:['satuan','unit','uom'],stock:['qty stok','stok','stock','qty','jumlah','quantity','stok tersedia','stok akhir'],minStock:['stok minimum','minimum stok','min stok','stok min','min stock','minimum stock'],cost:['harga modal','harga beli','modal','harga pokok','hpp','cost','cost price','buy price'],price:['harga jual','harga jual di toko','harga','price','sell price','selling price']};
+const AL={name:['nama produk','nama barang','nama','produk','product name','product','name','item'],sku:['sku','kode produk','kode barang','kode','product code','code'],barcode:['barcode','kode barcode','ean','upc'],category:['kategori','kategori produk','category'],brand:['brand','merek','merk'],koleksi:['koleksi','collection','collections','koleksi produk'],unit:['satuan','unit','uom'],stock:['stock qty','stok qty','qty stok','stok','stock','qty','jumlah','quantity','stok tersedia','stok akhir'],minStock:['low stock alert','peringatan stok','stok minimum','minimum stok','min stok','stok min','min stock','minimum stock'],cost:['harga modal','harga beli','modal','harga pokok','hpp','cost','cost price','buy price'],price:['pos sell price','harga jual pos','harga jual di toko','harga jual','harga','price','sell price','selling price']};
 const LBL={name:'Nama',sku:'SKU',barcode:'Barcode',category:'Kategori',brand:'Brand',koleksi:'Koleksi',unit:'Satuan',stock:'Stok',minStock:'Stok minimum',cost:'Harga modal',price:'Harga jual'};
 const norm=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-function mapHeader(h){const n=h.map(norm),m={},used=new Set();
-  for(const[k,al]of Object.entries(AL)){const i=n.findIndex((x,j)=>!used.has(j)&&al.includes(x));if(i>=0){m[k]=i;used.add(i)}}
-  for(const[k,al]of Object.entries(AL)){if(k in m)continue;for(const a of[...al].sort((x,y)=>y.length-x.length)){if(a.length<6&&!a.includes(' '))continue;const i=n.findIndex((x,j)=>!used.has(j)&&x.includes(a));if(i>=0){m[k]=i;used.add(i);break}}}
+function mapHeader(h,T=AL){const n=h.map(norm),m={},used=new Set();
+  for(const[k,al]of Object.entries(T))for(const a of al){const i=n.findIndex((x,j)=>!used.has(j)&&x===a);if(i>=0){m[k]=i;used.add(i);break}}
+  for(const[k,al]of Object.entries(T)){if(k in m)continue;for(const a of[...al].sort((x,y)=>y.length-x.length)){if(a.length<6&&!a.includes(' '))continue;const i=n.findIndex((x,j)=>!used.has(j)&&x.includes(a));if(i>=0){m[k]=i;used.add(i);break}}}
   return m}
 function parseCSV(t){t=t.replace(/^\ufeff/,'');const f0=t.split(/\r?\n/,1)[0],cnt=c=>f0.split(c).length;const d=cnt(';')>cnt(',')&&cnt(';')>=cnt('\t')?';':cnt('\t')>cnt(',')?'\t':',';
   const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===d){r.push(f);f=''}else if(c==='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!=='\r')f+=c}
@@ -886,20 +898,45 @@ function plan(rows){let hi=-1,m=null;for(let i=0;i<Math.min(rows.length,10);i++)
   const byBar=new Map(),bySku=new Map(),byNm=new Map();for(const p of D.products){if(p.barcode)byBar.set(String(p.barcode),p.id);if(p.sku)bySku.set(String(p.sku),p.id);byNm.set(String(p.name||'').toLowerCase(),p.id)}
   const seen=new Map(),out=[];
   for(const r of rows.slice(hi+1)){const g=k=>k in m?r[m[k]]:undefined;const name=String(g('name')??'').trim();if(!name)continue;const d={name};
-    for(const k of['sku','barcode','category','brand','koleksi','unit'])if(k in m){const v=String(g(k)??'').trim();if(v)d[k]=v}
+    for(const k of['sku','barcode','category','brand','koleksi','unit'])if(k in m){const v=String(g(k)??'').trim();if(v&&!/^[-–—]+$/.test(v))d[k]=v}
     for(const k of['stock','minStock','cost','price'])if(k in m){const v=num(g(k));if(!isNaN(v))d[k]=k==='stock'||k==='minStock'?Math.max(0,Math.round(v)):Math.max(0,v)}
     const key=d.barcode||d.sku||name.toLowerCase(),id=(d.barcode&&byBar.get(d.barcode))||(d.sku&&bySku.get(d.sku))||byNm.get(name.toLowerCase())||null;
     if(seen.has(key)){Object.assign(seen.get(key).d,d);continue}const e={id,d};seen.set(key,e);out.push(e)}
   return{items:out,cols:Object.entries(m).map(([k,i])=>[LBL[k],String(rows[hi][i]??'')])}}
-function openImport(){if(ro||!refs.products)return;imp=null;$('#f-file').value='';$('#iPrev').textContent='';$('#iGo').disabled=true;$('#iGo').textContent='Impor';dI.showModal()}
-$('#bImp').addEventListener('click',openImport);$('#eImp').addEventListener('click',openImport);$('#iX').addEventListener('click',()=>dI.close());
+/* contacts import: Olsera Daftar Pelanggan, any contact list, or a stock-in / purchase export (supplier column) */
+const CAL={name:['nama','nama pelanggan','nama supplier','nama kontak','name','customer name','supplier name','supplier','pelanggan','customer'],phone:['telepon','no telepon','nomor telepon','no hp','nomor hp','hp','telp','phone','whatsapp','wa','mobile'],email:['email','e mail'],
+  group:['customer type','tipe pelanggan','grup pelanggan','grup','group','kelompok','tipe'],address:['alamat','address'],sub:['subdistrict','kecamatan'],city:['city','kota','kabupaten kota'],prov:['state province','provinsi','province'],code:['code','kode','kode pelanggan'],note:['catatan','notes','note','keterangan'],joined:['join date','tanggal bergabung','tanggal daftar','created at']};
+const CLBL={name:'Nama',phone:'Telepon',email:'Email',group:'Grup',address:'Alamat',sub:'Kecamatan',city:'Kota',prov:'Provinsi',code:'Kode',note:'Catatan',joined:'Tanggal bergabung'};
+function planContacts(rows,k){let hi=-1,m=null;for(let i=0;i<Math.min(rows.length,10);i++){const mm=mapHeader(rows[i]||[],CAL);if('name' in mm&&Object.keys(mm).length>=2){hi=i;m=mm;break}}
+  if(hi<0)throw new Error('Kolom nama tidak ditemukan di 10 baris pertama.');
+  const tx=norm(rows[hi][m.name])==='supplier';/* a transaction list: only the supplier names are used */
+  const val=(r,key)=>{if(!(key in m))return'';const v=String(r[m[key]]??'').trim();return/^[-–—]+$|^0000-00-00/.test(v)?'':v};
+  const byNm=new Map(D[k].map(c=>[String(c.name||'').trim().toLowerCase(),c.id])),seen=new Map(),out=[];
+  for(const r of rows.slice(hi+1)){const name=val(r,'name').replace(/\s+/g,' ');if(!name)continue;const d={name};
+    if(!tx){const ph=val(r,'phone'),em=val(r,'email'),gr=val(r,'group'),ad=[val(r,'address'),val(r,'sub'),val(r,'city'),val(r,'prov')].filter(Boolean).join(', '),nt=[val(r,'note'),val(r,'code')&&'Kode '+val(r,'code')].filter(Boolean).join(' · ');
+      if(ph)d.phone=ph;if(em)d.email=em;if(k==='customers'&&gr)d.group=gr.charAt(0).toUpperCase()+gr.slice(1);if(ad)d.address=ad;if(nt)d.note=nt;
+      const t=Date.parse(val(r,'joined').replace(' ','T'));if(!isNaN(t))d.createdAt=t}
+    const key=name.toLowerCase();if(seen.has(key)){Object.assign(seen.get(key).d,d);continue}const e={id:byNm.get(key)||null,d};seen.set(key,e);out.push(e)}
+  return{items:out,cols:Object.entries(m).filter(([x])=>!tx||x==='name').map(([x,i])=>[CLBL[x],String(rows[hi][i]??'')])}}
+let impMode='products';
+const IMPT={products:['Impor produk',null,null],
+  customers:['Impor pelanggan','Pilih file Excel (.xlsx) atau CSV, misalnya Daftar Pelanggan dari Olsera. Kolom yang dibaca: Nama, Telepon, Email, Tipe pelanggan, Alamat, Kota, Provinsi, Kode.','Pelanggan dengan nama yang sama diperbarui, tidak dibuat dua kali.'],
+  suppliers:['Impor supplier','Pilih file Excel (.xlsx) atau CSV berisi daftar supplier, atau ekspor Stok Masuk / Pembelian dari Olsera (nama supplier diambil dari kolom Supplier).','Supplier dengan nama yang sama diperbarui, tidak dibuat dua kali.']};
+const IMPT0=[$('#iD1').textContent,$('#iD2').textContent];
+function openImport(mode){impMode=typeof mode==='string'?mode:'products';if(ro||!refs[impMode])return;imp=null;
+  const t=IMPT[impMode];$('#iT').textContent=t[0];$('#iD1').textContent=t[1]||IMPT0[0];$('#iD2').textContent=t[2]||IMPT0[1];$('#f-file').value='';$('#iPrev').textContent='';$('#iGo').disabled=true;$('#iGo').textContent='Impor';dI.showModal()}
+$('#bImp').addEventListener('click',openImport);$('#conImp').addEventListener('click',()=>openImport(R.k));$('#eImp').addEventListener('click',openImport);$('#iX').addEventListener('click',()=>dI.close());
 $('#f-file').addEventListener('change',async e=>{const f=e.target.files[0],pv=$('#iPrev');imp=null;$('#iGo').disabled=true;if(!f)return;pv.textContent='Membaca file…';
   try{let rows;if(/\.(csv|txt)$/i.test(f.name))rows=parseCSV(await f.text());
     else{pv.textContent='Memuat pembaca Excel…';await loadXLSX();pv.textContent='Membaca file…';const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''})}
-    imp=plan(rows);const nw=imp.items.filter(x=>!x.id).length,up=imp.items.length-nw;if(!imp.items.length){pv.textContent='Tidak ada baris produk yang bisa dibaca.';return}
-    pv.innerHTML=`<b>${esc(nf.format(imp.items.length))} produk ditemukan:</b> ${esc(nf.format(nw))} baru, ${esc(nf.format(up))} diperbarui.<ul>${imp.cols.map(([a,b])=>`<li>${esc(a)} ← kolom "${esc(b)}"</li>`).join('')}</ul>`;$('#iGo').disabled=false}
+    imp=impMode==='products'?plan(rows):planContacts(rows,impMode);const what={products:'produk',customers:'pelanggan',suppliers:'supplier'}[impMode];const nw=imp.items.filter(x=>!x.id).length,up=imp.items.length-nw;if(!imp.items.length){pv.textContent=`Tidak ada baris ${what} yang bisa dibaca.`;return}
+    pv.innerHTML=`<b>${esc(nf.format(imp.items.length))} ${what} ditemukan:</b> ${esc(nf.format(nw))} baru, ${esc(nf.format(up))} diperbarui.<ul>${imp.cols.map(([a,b])=>`<li>${esc(a)} ← kolom "${esc(b)}"</li>`).join('')}</ul>`;$('#iGo').disabled=false}
   catch(x){pv.textContent=x&&x.message==='load'?'Pembaca Excel tidak bisa dimuat. Simpan file sebagai CSV lalu coba lagi.':'File tidak bisa dibaca. '+(x&&x.message?x.message:'')}});
-$('#fI').addEventListener('submit',async e=>{e.preventDefault();if(!imp||!refs.products||ro)return;const items=imp.items,go2=$('#iGo'),now=Date.now();go2.disabled=true;let n=0;
+$('#fI').addEventListener('submit',async e=>{e.preventDefault();if(!imp||!refs[impMode]||ro)return;const items=imp.items,go2=$('#iGo'),now=Date.now();go2.disabled=true;let n=0;
+  if(impMode!=='products'){const k=impMode;try{await pool(items,it=>{const{createdAt,...d}=it.d;if(it.id)return upd(k,it.id,{...d,updatedAt:now});
+      return put(k,nid(k),{name:'',phone:'',email:'',address:'',note:'',group:'',...d,createdAt:createdAt||now,updatedAt:now})},d=>{n=d;go2.textContent=`Mengimpor ${nf.format(d)}/${nf.format(items.length)}…`});
+    dI.close();toast(`${nf.format(items.length)} ${k==='customers'?'pelanggan':'supplier'} diimpor`)}
+    catch(x){go2.textContent='Impor';fail(x);$('#iPrev').textContent=`Berhenti setelah ${nf.format(n)}. Coba impor lagi; yang sudah masuk akan diperbarui, tidak dobel.`}return}
   const adj=items.filter(it=>it.id&&'stock' in it.d&&IDX.products.has(it.id)&&it.d.stock!==(+IDX.products.get(it.id).stock||0)).map(it=>({pid:it.id,name:it.d.name,before:+IDX.products.get(it.id).stock||0,after:it.d.stock}));
   try{await pool(items,it=>{if(it.id)return upd('products',it.id,{...it.d,updatedAt:now});const id=nid('products');return put('products',id,{category:'',brand:'',koleksi:'',sku:'',barcode:'',unit:'Pcs',stock:0,minStock:0,cost:0,price:0,...it.d,createdAt:now,updatedAt:now})},d=>{n=d;go2.textContent=`Mengimpor ${nf.format(d)}/${nf.format(items.length)}…`});
     if(adj.length)await put('moves',nid('moves'),adjDoc(adj,'Impor file'));
@@ -1295,7 +1332,7 @@ const RPT=[
    rows:[...D.deleted].sort((a,b)=>(b.deletedAt||0)-(a.deletedAt||0)).map(p=>[p.name,p.sku||'',p.barcode||'',p.category||'',+p.stock||0,p.deletedBy||'',p.deletedAt||0,ro||IDX.products.has(p.id)?'':p.id]),empty:'Belum ada produk yang dihapus. Produk yang dihapus mulai sekarang akan tercatat di sini.'})}];
 const RP={k:'sku',sort:null,dir:-1};let rpOut=null;
 const fmtCell=(c,v)=>c.f==='rp'?rp(Math.round(+v||0)):c.f==='qty'?nf.format(+v||0):c.f==='pct'?nf.format(Math.round((+v||0)*10)/10)+'%':c.f==='signed'?sgn(+v||0):c.f==='date'?(v?fmtD(v):'–'):c.f==='dt'?(v?fmtDT(v):'–'):String(v??'');
-const rpCell=(c,v,i)=>c.f==='restore'?`<td class="act">${v?`<button type="button" class="btn sm" data-restore="${esc(v)}">Pulihkan</button>`:''}</td>`:`<td class="${c.n?'n':''}${i===0?' b':''}${c.f==='signed'&&+v<0?' neg':''}">${esc(fmtCell(c,v))}</td>`;
+const rpCell=(c,v,i)=>c.f==='restore'?`<td class="act">${v&&can('produk')?`<button type="button" class="btn sm" data-restore="${esc(v)}">Pulihkan</button>`:''}</td>`:`<td class="${c.n?'n':''}${i===0?' b':''}${c.f==='signed'&&+v<0?' neg':''}">${esc(fmtCell(c,v))}</td>`;
 function rpRange(r){const[f,t0]=rangeOf($('#rpR').value);return{f,t:t0==='9999-12-31'?today():t0,d:$('#rpDate').value||today()}}
 function rRP(){const q=$('#rpQ').value.trim().toLowerCase(),list=RPT.filter(r=>has(q,r.t));
   $('#rpNav').innerHTML=list.length?list.map(r=>`<button type="button" class="${r.k===RP.k?'on':''}" data-rk="${r.k}">${esc(r.t)}</button>`).join(''):'<p class="mut">Tidak ada laporan yang cocok.</p>';
@@ -1394,8 +1431,8 @@ $('#gPng').addEventListener('click',async()=>{const g=gState;if(!g)return;try{co
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));await saveBlob(`grafik-${$('#g-data').value}-${today()}.png`,blob,'Gambar grafik disimpan')}catch{toast('Gambar tidak bisa dibuat di browser ini.')}});
 
 /* ================= petugas ================= */
-const setStaffLbl=()=>{$('#staffLbl').textContent='Petugas: '+staff;$('#staffBtn').textContent='Petugas: '+staff};setStaffLbl();
-let SRV=null;const askStaff=()=>{if(SRV)return;$('#s-name').value=staff;dS.showModal();$('#s-name').select()};$('#staffBtn').addEventListener('click',askStaff);$('#staffLbl').addEventListener('click',()=>{document.body.classList.remove('nav-open');askStaff()});
+const setStaffLbl=()=>{$('#staffLbl').textContent=SRV?`${staff} · ${SRV.roleName||''}`:'Petugas: '+staff;$('#staffBtn').textContent='Petugas: '+staff};setStaffLbl();
+const askStaff=()=>{if(SRV)return;$('#s-name').value=staff;dS.showModal();$('#s-name').select()};$('#staffBtn').addEventListener('click',askStaff);$('#staffLbl').addEventListener('click',()=>{document.body.classList.remove('nav-open');askStaff()});
 $('#sX').addEventListener('click',()=>dS.close());
 $('#fStaff').addEventListener('submit',e=>{e.preventDefault();staff=$('#s-name').value.trim()||'Admin';try{localStorage.setItem('bs-staff',staff)}catch{}setStaffLbl();dS.close();render()});
 
@@ -1441,19 +1478,21 @@ function serverDB(first){const store={},subs={};COLS.forEach(c=>{store[c]=new Ma
   return{server:true,collection:c=>({doc:id=>{id=id||newId();return{id,set:async d=>{const r=await req('PUT',url(c,id),d);got(c,id,r.data)},update:async d=>{const r=await req('PATCH',url(c,id),d);got(c,id,r.data)},delete:async()=>{await req('DELETE',url(c,id));got(c,id,null)}}},
     inc:async(id,incs,extra)=>{const r=await req('PATCH',url(c,id),{...extra,$inc:incs});got(c,id,r.data)},
     onSnapshot:f=>{subs[c].add(f);setTimeout(()=>f(snap(c)),0);return()=>subs[c].delete(f)}})}}
+async function getMe(){try{const r=await fetch('api/me',{credentials:'same-origin',cache:'no-store'});if(r.status===401){location.href='login';return new Promise(()=>{})}return r.ok?await r.json():null}catch{return null}}
 async function pickDB(){if(inClaude)return window.claude.use('db').catch(()=>null);
   if(!/^https?:$/.test(location.protocol))return'local';
   let wasSrv=false;try{wasSrv=localStorage.getItem('bs-srv')==='1'}catch{}
   for(let i=0;;i++){try{const r=await fetch('api/sync?since=0',{credentials:'same-origin',cache:'no-store'});
       if(r.status===401){location.href='login';return new Promise(()=>{})}
-      if(r.ok&&(r.headers.get('content-type')||'').includes('json')){try{localStorage.setItem('bs-srv','1')}catch{}if(i)note('');return serverDB(await r.json())}
+      if(r.ok&&(r.headers.get('content-type')||'').includes('json')){try{localStorage.setItem('bs-srv','1')}catch{}if(i)note('');const first=await r.json();SRV=await getMe();return serverDB(first)}
       return'local'}
     catch{if(!wasSrv)return'local';if(!i)note('Tidak terhubung ke server BeautyShop. Mencoba lagi…');await new Promise(r=>setTimeout(r,3000))}}}
-async function serverMode(){try{const r=await fetch('api/me',{credentials:'same-origin',cache:'no-store'});if(!r.ok)return;SRV=await r.json();staff=SRV.name||SRV.user;
-  setStaffLbl();$('#staffBtn').hidden=true;$('#staffLbl').style.cursor='default';$('#srvl').hidden=false;$('#srvUsers').hidden=SRV.role!=='admin';render()}catch{}}
+function serverMode(){if(!SRV)return;staff=SRV.name||SRV.user;
+  setStaffLbl();$('#staffBtn').hidden=true;$('#staffLbl').style.cursor='default';$('#srvl').hidden=false;$('#srvUsers').hidden=!SRV.admin;renderTabs();go()}
+setInterval(async()=>{if(!SRV||document.hidden)return;const m=await getMe();if(m&&JSON.stringify([m.perms,m.roleName,m.name])!==JSON.stringify([SRV.perms,SRV.roleName,SRV.name])){SRV=m;serverMode()}},30000);
 const timer=setTimeout(()=>{if(ready.size<COLS.length)note('Data belum bisa dimuat sepenuhnya. Periksa koneksi internet.')},10000);
 pickDB().then(db=>{
-  $('#lm').hidden=db!=='local';if(db&&db.server)serverMode();
+  $('#lm').hidden=db!=='local';document.body.classList.remove('boot');if(db&&db.server)serverMode();
   if(!db){clearTimeout(timer);COLS.forEach(c=>ready.add(c));setRO(true);$('#eT').textContent='Data tidak bisa dibuka di sini';$('#eP').textContent='Buka halaman ini saat sudah masuk ke akun Claude untuk melihat dan mengubah data.';render();return}
   for(const c of COLS){const ref=db==='local'?localCol(c):db.collection(c);refs[c]=ref;
     ref.onSnapshot(s=>{D[c]=s.docs.map(x=>({...x.data(),id:x.id}));IDX[c]=new Map(D[c].map(p=>[p.id,p]));
