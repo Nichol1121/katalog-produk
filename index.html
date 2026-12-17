@@ -161,7 +161,7 @@ tr.low .stk{border-color:var(--warn);background:var(--warnbg)}tr.out .stk{border
     <button class="fig alert" id="sNeedB" type="button"><b id="sNeed">–</b><span>Perlu restok: lihat</span></button>
   </div>
   <div class="bar">
-    <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Cari produk, SKU, atau scan barcode" aria-label="Cari produk" autocomplete="off"></label>
+    <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Cari produk, SKU, atau scan barcode" aria-label="Cari produk" autocomplete="off"><button type="button" class="scanb" data-scan="q" aria-label="Scan barcode atau QR dengan kamera" title="Scan barcode / QR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 9v6M10 9v6M13 9v6M17 9v6"/></svg></button></label>
     <select id="fCat" aria-label="Kategori"><option value="">Semua kategori</option></select>
     <select id="fBrand" aria-label="Brand"><option value="">Semua brand</option></select>
     <select id="fStock" aria-label="Status stok"><option value="">Semua stok</option><option value="need">Perlu restok</option><option value="low">Menipis</option><option value="out">Habis</option><option value="ok">Aman</option></select>
@@ -234,7 +234,7 @@ tr.low .stk{border-color:var(--warn);background:var(--warnbg)}tr.out .stk{border
 </style>
 <div class="pos">
   <div class="pos-l">
-    <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="kQ" type="search" placeholder="Cari produk atau scan barcode, lalu Enter" aria-label="Cari produk" autocomplete="off"></label>
+    <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="kQ" type="search" placeholder="Cari produk atau scan barcode, lalu Enter" aria-label="Cari produk" autocomplete="off"><button type="button" class="scanb" data-scan="kQ" aria-label="Scan barcode atau QR dengan kamera" title="Scan barcode / QR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 9v6M10 9v6M13 9v6M17 9v6"/></svg></button></label>
     <div class="chips" id="kCat"></div>
     <div class="tiles" id="kGrid" data-live></div>
     <p class="mut" id="kMore"></p>
@@ -448,6 +448,14 @@ dialog label{display:grid;gap:4px;font-size:14px;font-weight:600}dialog label in
 .dact{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
 .prev{margin-top:14px;font-size:15px}.prev:empty{display:none}.prev ul{margin:6px 0 0;padding-left:20px}
 #f-file{width:100%;padding:8px}
+.srch:has(.scanb) input{padding-right:52px}
+.scanb{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;min-height:0;padding:0;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--acct);cursor:pointer}
+.scanb:hover{background:var(--tint)}.scanb svg{width:24px;height:24px}
+.scv{position:relative;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:4/3;max-height:58vh}
+.scv video{width:100%;height:100%;object-fit:cover;display:block}
+.scf{position:absolute;inset:18% 10%;border:3px solid rgba(255,255,255,.9);border-radius:12px;box-shadow:0 0 0 999px rgba(0,0,0,.28)}
+.scm{margin:10px 0 0;font-weight:600}.scl{margin:6px 0 0;padding-inline-start:20px;max-height:120px;overflow:auto;font-size:14px}
+#scPhotoL{cursor:pointer}
 .kci{margin:-4px 0 4px;font-size:14px;min-height:1px}
 .kasbox{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--pan);border:1px solid var(--ln);border-inline-start:4px solid var(--em);border-radius:14px;padding:14px 16px;margin-bottom:16px}
 .kasbox .kv{display:grid;gap:2px}.kasbox .kv b{font-size:clamp(22px,3vw,28px);line-height:1.15}.kasbox .sm{font-size:13px}
@@ -515,7 +523,7 @@ body.boot #nav,body.boot #tabbar,body.boot .view{visibility:hidden}
     <label id="m-payL" hidden>Pembayaran<select id="m-pay"><option value="belum">Belum lunas</option><option value="lunas">Lunas</option></select></label>
     <label class="full">Catatan<input id="m-note" autocomplete="off" placeholder="Misalnya nomor PO atau faktur"></label>
   </div>
-  <label class="srch" style="margin-top:14px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="m-q" type="search" placeholder="Cari atau scan produk untuk ditambahkan" aria-label="Cari produk" autocomplete="off"></label>
+  <label class="srch" style="margin-top:14px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="m-q" type="search" placeholder="Cari atau scan produk untuk ditambahkan" aria-label="Cari produk" autocomplete="off"><button type="button" class="scanb" data-scan="m-q" aria-label="Scan barcode atau QR dengan kamera" title="Scan barcode / QR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 9v6M10 9v6M13 9v6M17 9v6"/></svg></button></label>
   <div class="sug" id="m-sug"></div>
   <div class="scroll"><table class="items stack"><thead id="m-h"></thead><tbody id="m-items"></tbody></table></div>
   <p class="mut" id="m-sum"></p>
@@ -608,6 +616,16 @@ body.boot #nav,body.boot #tabbar,body.boot .view{visibility:hidden}
   <p class="mut" id="gCap" style="margin:10px 0 0;font-size:14px"></p>
   <details class="gtab"><summary>Lihat sebagai tabel</summary><div class="scroll"><table><thead><tr><th id="gTh1">Tanggal</th><th class="n">Nilai</th></tr></thead><tbody id="gTb"></tbody></table></div></details>
   <div class="dact"><button type="button" class="btn" id="gPng">Unduh gambar</button><button type="button" class="btn pri" id="gX">Selesai</button></div>
+</div>
+</dialog>
+
+<dialog id="dScan" aria-labelledby="scT">
+<div class="dlg">
+  <h2 id="scT">Scan barcode / QR</h2>
+  <div class="scv" id="scV" hidden><video id="scVid" playsinline muted></video><div class="scf" aria-hidden="true"></div></div>
+  <p class="scm" id="scMsg" role="status" aria-live="polite">Arahkan kamera ke barcode atau kode QR.</p>
+  <ul class="scl" id="scList"></ul>
+  <div class="dact"><label class="btn w" id="scPhotoL">Ambil foto barcode<input type="file" id="scFile" accept="image/*" capture="environment" hidden></label><span class="sp"></span><button type="button" class="btn pri" id="scX">Selesai</button></div>
 </div>
 </dialog>
 
@@ -1664,6 +1682,50 @@ async function saveBlob(name,blob,msg){
 $('#gPng').addEventListener('click',async()=>{const g=gState;if(!g)return;try{const svg=$('#gSvg'),xml=new XMLSerializer().serializeToString(svg),img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml);await img.decode();
   const c=document.createElement('canvas');c.width=g.W*2;c.height=g.H*2;const x=c.getContext('2d');x.fillStyle=colOf('--pan');x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
   const blob=await new Promise(r=>c.toBlob(r,'image/png'));await saveBlob(`grafik-${$('#g-data').value}-${today()}.png`,blob,'Gambar grafik disimpan')}catch{toast('Gambar tidak bisa dibuat di browser ini.')}});
+
+/* ================= scan barcode / QR (camera) ================= */
+let zx=null,zxReader=null;
+const loadZX=()=>zx||(zx=new Promise((ok,no)=>{if(window.ZXing)return ok();const t=document.createElement('script');t.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.23.0/umd/index.min.js';t.onload=()=>ok();t.onerror=()=>{zx=null;no(new Error('load'))};document.head.appendChild(t)}));
+let nativeDet=null;
+async function getDetector(){if(nativeDet!==null)return nativeDet;nativeDet=false;
+  try{if('BarcodeDetector' in window){const want=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','qr_code','data_matrix'],have=await BarcodeDetector.getSupportedFormats();const f=want.filter(x=>have.includes(x));if(f.length)nativeDet=new BarcodeDetector({formats:f})}}catch{}return nativeDet}
+async function decodeFrom(src,canvas){/* src: video or image; returns text or null */
+  const det=await getDetector();if(det){try{const r=await det.detect(src);if(r&&r.length)return r[0].rawValue}catch{}if(src.tagName==='VIDEO')return null}
+  await loadZX();const Z=window.ZXing;
+  if(!zxReader){zxReader=new Z.MultiFormatReader();const h=new Map(),F=Z.BarcodeFormat;h.set(Z.DecodeHintType.TRY_HARDER,true);h.set(Z.DecodeHintType.POSSIBLE_FORMATS,[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39,F.ITF,F.QR_CODE,F.DATA_MATRIX]);zxReader.setHints(h)}
+  const w=src.videoWidth||src.naturalWidth,h=src.videoHeight||src.naturalHeight;if(!w||!h)return null;const sc=Math.min(1,1280/Math.max(w,h));
+  canvas.width=Math.round(w*sc);canvas.height=Math.round(h*sc);const g=canvas.getContext('2d',{willReadFrequently:true});g.drawImage(src,0,0,canvas.width,canvas.height);
+  try{return zxReader.decode(new Z.BinaryBitmap(new Z.HybridBinarizer(new Z.HTMLCanvasElementLuminanceSource(canvas)))).getText()}catch{return null}finally{zxReader.reset()}}
+const findCode=code=>{const c=String(code).trim(),tries=[c,c.replace(/^0+/,''),'0'+c];for(const t of tries){const l=findP(t).filter(p=>String(p.barcode||'')===t||String(p.sku||'')===t);if(l.length)return l[0]}return null};
+let scTarget='q',scStream=null,scTimer=null,scLast='',scLastAt=0,scAudio=null;const scCanvas=document.createElement('canvas');
+const beep=()=>{try{scAudio=scAudio||new(window.AudioContext||window.webkitAudioContext)();const o=scAudio.createOscillator(),g=scAudio.createGain();o.frequency.value=1100;g.gain.value=.08;o.connect(g).connect(scAudio.destination);o.start();o.stop(scAudio.currentTime+.09)}catch{}try{navigator.vibrate&&navigator.vibrate(40)}catch{}};
+function scanMsg(t,bad){const m=$('#scMsg');m.textContent=t;m.classList.toggle('err',!!bad)}
+function stopScan(){clearTimeout(scTimer);scTimer=null;if(scStream){for(const t of scStream.getTracks())t.stop();scStream=null}const v=$('#scVid');v.srcObject=null}
+function onCode(code){const now=Date.now(),same=code===scLast&&now-scLastAt<1200;scLast=code;scLastAt=now;if(same)return;/* same code counts again only after it left the camera for a moment */
+  const p=findCode(code);
+  if(scTarget==='q'){beep();$('#q').value=p?(p.barcode||p.sku||code):code;$('#q').dispatchEvent(new Event('input',{bubbles:true}));dScan.close();if(!p)toast(`Tidak ada produk dengan kode ${code}.`);return}
+  if(!p){scanMsg(`Kode ${code} tidak ditemukan di produk.`,true);return}
+  beep();const inp=$('#'+scTarget);inp.value=p.barcode||p.sku||code;inp.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));
+  const li=document.createElement('li');li.textContent=`${p.name}${scTarget==='kQ'?' · masuk keranjang':' · ditambahkan'}`;$('#scList').prepend(li);scanMsg('Terbaca. Scan produk berikutnya, atau klik Selesai.')}
+async function scanLoop(){if(!dScan.open||!scStream)return;const v=$('#scVid');
+  try{if(v.readyState>=2){const c=await decodeFrom(v,scCanvas);if(c)onCode(c)}}catch(x){if(x&&x.message==='load'){scanMsg('Pembaca barcode tidak bisa dimuat. Periksa internet.',true);return}}
+  scTimer=setTimeout(scanLoop,180)}
+async function openScan(target){scTarget=target;scLast='';$('#scList').innerHTML='';$('#scMsg').classList.remove('err');
+  $('#scT').textContent=target==='kQ'?'Scan ke keranjang':target==='m-q'?'Scan produk':'Scan barcode / QR';
+  $('#scV').hidden=true;dScan.showModal();
+  const live=window.isSecureContext&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia;
+  if(!live){scanMsg('Kamera langsung butuh alamat https. Klik "Ambil foto barcode" untuk memotret barcode-nya.');return}
+  scanMsg('Membuka kamera…');
+  try{scStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+    if(!dScan.open){stopScan();return}const v=$('#scVid');v.srcObject=scStream;await v.play();$('#scV').hidden=false;
+    scanMsg('Arahkan kamera ke barcode atau kode QR.');getDetector().then(d=>d||loadZX()).catch(()=>{});scanLoop()}
+  catch(x){stopScan();scanMsg(x&&x.name==='NotAllowedError'?'Izin kamera ditolak. Izinkan kamera di pengaturan browser, atau klik "Ambil foto barcode".':'Kamera tidak bisa dibuka. Klik "Ambil foto barcode" untuk memotret barcode-nya.',true)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-scan]');if(b){e.preventDefault();openScan(b.dataset.scan)}});
+$('#scX').addEventListener('click',()=>dScan.close());dScan.addEventListener('close',stopScan);
+$('#scFile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;scanMsg('Membaca foto…');
+  const url=URL.createObjectURL(f);try{const img=new Image();img.src=url;await img.decode();const c=await decodeFrom(img,scCanvas);
+    if(c){scLast='';onCode(c)}else scanMsg('Barcode tidak terbaca. Foto lebih dekat, lurus, dan terang, lalu coba lagi.',true)}
+  catch(x){scanMsg(x&&x.message==='load'?'Pembaca barcode tidak bisa dimuat. Periksa internet.':'Foto tidak bisa dibaca.',true)}finally{URL.revokeObjectURL(url)}});
 
 /* ================= petugas ================= */
 const setStaffLbl=()=>{$('#staffLbl').textContent=SRV?`${staff} · ${SRV.roleName||''}`:'Petugas: '+staff;$('#staffBtn').textContent='Petugas: '+staff};setStaffLbl();
