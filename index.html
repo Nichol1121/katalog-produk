@@ -4,19 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Katalog produk toko</title>
-<meta name="claude:search" content="A product catalog and stock manager for a small shop, like the back office of a point-of-sale app. Search, filter, add and edit products with category, brand, SKU, barcode, stock, cost price and selling price; change stock right in the table; import from Excel or CSV and export to CSV. Emerald and pale pink blocks over a dense white product table, in Indonesian.">
+<meta name="claude:search" content="A product catalog and stock manager for a small shop, like the back office of a point-of-sale app. Search, filter, add and edit products with category, brand, SKU, barcode, stock, cost price and selling price; change stock right in the table; import from Excel or CSV and export to CSV. A royal blue header and deep navy panels over a dark product table, in Indonesian.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#e8f3ed);--mut:light-dark(#545a56,#9fb6aa);--em:light-dark(#00875a,#00704b);--pk:light-dark(#ffd6e0,#3b1c28);--pki:light-dark(#4a0f27,#ffd6e0);--ln:light-dark(#e4e7e5,#173226);--fld:light-dark(#fff,#08241a);--hov:light-dark(#f3faf6,#0a2219);--warn:light-dark(#b45309,#fbbf24);--warnbg:light-dark(#fff3dc,#33240a);--bad:light-dark(#c8102e,#ff7a8e);--badbg:light-dark(#ffe9ec,#3a0f18)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0a1120;--ink:#e6edf7;--mut:#93a4bf;--em:#2563eb;--acc:#60a5fa;--pk:#101b31;--pki:#d6e4ff;--ln:#22304a;--fld:#0e1829;--hov:#13203a;--warn:#fb923c;--warnbg:#3a2410;--bad:#ff6b81;--badbg:#3a1220}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 .band{padding-block:clamp(20px,3vw,34px);padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
 .in{max-width:1240px;margin-inline:auto}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.45}
-:focus-visible{outline:3px solid #ff5c8a;outline-offset:2px}
+:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
 [hidden]{display:none!important}
 .scroll{overflow-x:auto}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;text-decoration:none;padding:0 16px;border-radius:10px;border:2px solid currentColor;background:transparent;font-weight:700;font-size:15px;white-space:nowrap}
@@ -32,12 +31,12 @@ input,select{min-height:44px;font-size:16px;border:1.5px solid var(--ln);border-
 
 <header class="band hd">
 <style>
-.hd{background:var(--em);color:#fff;padding-block:clamp(18px,3vw,30px)}
+.hd{background:#1d4ed8;color:#fff;padding-block:clamp(18px,3vw,30px)}
 .hd .in{display:flex;flex-wrap:wrap;gap:14px 20px;align-items:end;justify-content:space-between}
 .hd small{display:block;font-size:14px;font-weight:500;opacity:.88}
 .hd h1{margin:4px 0 0;font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:800;letter-spacing:-.01em}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.hd .btn{color:#fff;border-color:rgb(255 255 255/.6)}.hd .btn.pri{background:#fff;color:#00704b;border-color:#fff}
+.hd .btn{color:#fff;border-color:rgb(255 255 255/.6)}.hd .btn.pri{background:#fff;color:#1d4ed8;border-color:#fff}
 .cl{display:inline-flex;gap:6px;align-items:center;--claude-color:#fff;--claude-background:rgb(255 255 255/.16)}
 </style>
 <div class="in">
@@ -59,7 +58,7 @@ input,select{min-height:44px;font-size:16px;border:1.5px solid var(--ln);border-
 .fig{display:block;text-align:left;background:none;border:0;padding:0;color:inherit}
 .fig b{display:block;font-size:clamp(22px,2.3vw,32px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fig span{display:block;font-size:14px;font-weight:500;margin-top:2px}
-button.fig{border-radius:10px;padding:4px 8px;margin:-4px -8px;background:rgb(200 16 46/.08)}
+button.fig{border-radius:10px;padding:4px 8px;margin:-4px -8px;background:rgb(255 107 129/.12)}
 button.fig b{color:var(--bad)}button.fig span{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:760px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -88,7 +87,7 @@ td{padding:12px 10px;border-bottom:1px solid var(--ln);vertical-align:top}
 tbody tr:hover td{background:var(--hov)}
 .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .b{font-weight:700}.sub{display:block;font-size:13px;color:var(--mut);font-weight:400}
-.ln{background:none;border:0;padding:0;text-align:left;font-weight:700;font-size:15px;line-height:1.35;color:var(--ink)}.ln:hover{color:var(--em);text-decoration:underline}
+.ln{background:none;border:0;padding:0;text-align:left;font-weight:700;font-size:15px;line-height:1.35;color:var(--ink)}.ln:hover{color:var(--acc);text-decoration:underline}
 .nm{min-width:220px}.code span{display:block;font-size:13px;font-variant-numeric:tabular-nums}.code .bc{color:var(--mut)}
 .stk{width:84px;min-height:40px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 tr.low .stk{border-color:var(--warn);background:var(--warnbg)}tr.out .stk{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
@@ -96,7 +95,7 @@ tr.low .stk{border-color:var(--warn);background:var(--warnbg)}tr.out .stk{border
 .neg{color:var(--bad)}.act{white-space:nowrap;text-align:right}
 .ib{width:40px;height:40px;border-radius:8px;border:0;background:transparent;color:var(--mut);display:inline-grid;place-items:center}.ib:hover{background:var(--hov);color:var(--ink)}.ib svg{width:18px;height:18px}
 .ck{width:44px}.ck input{width:20px;height:20px;min-height:0;accent-color:var(--em);margin:10px 0 0}th.ck input{margin:0}
-.ld{text-align:center;color:var(--mut);padding:40px 10px}.lnk{background:none;border:0;padding:0;color:var(--em);font-weight:700;text-decoration:underline}
+.ld{text-align:center;color:var(--mut);padding:40px 10px}.lnk{background:none;border:0;padding:0;color:var(--acc);font-weight:700;text-decoration:underline}
 .ro .act,.ro .ck{display:none}
 .pager{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px;color:var(--mut);font-size:14px}
 .pager div{display:flex;gap:8px;align-items:center}.pager .btn{min-height:40px;padding:0 12px;color:var(--ink);border-color:var(--ln)}
@@ -125,7 +124,7 @@ tr.low .stk{border-color:var(--warn);background:var(--warnbg)}tr.out .stk{border
   </div>
   <p class="mut" id="lm" hidden style="font-size:14px;margin:14px 0 0">Data tersimpan di browser ini saja. Pakai Ekspor CSV untuk cadangan atau pindah komputer.</p>
   <div class="empty" id="empty" hidden>
-    <svg viewBox="0 0 132 110" aria-hidden="true"><ellipse cx="66" cy="104" rx="56" ry="5" fill="var(--ln)"/><rect x="22" y="38" width="38" height="64" rx="9" fill="#ffd6e0"/><rect x="22" y="38" width="10" height="64" rx="5" fill="#fff" opacity=".55"/><rect x="31" y="24" width="20" height="16" rx="3" fill="#00875a"/><rect x="35" y="14" width="12" height="11" rx="2" fill="#0b0b0b"/><path d="M72 102 L76 46 Q77 40 83 40 H101 Q107 40 108 46 L112 102 Z" fill="#00875a"/><rect x="80" y="30" width="24" height="12" rx="3" fill="#ffd6e0"/><rect x="85" y="60" width="14" height="22" rx="3" fill="#fff" opacity=".85"/></svg>
+    <svg viewBox="0 0 132 110" aria-hidden="true"><ellipse cx="66" cy="104" rx="56" ry="5" fill="var(--ln)"/><rect x="22" y="38" width="38" height="64" rx="9" fill="#93c5fd"/><rect x="22" y="38" width="10" height="64" rx="5" fill="#fff" opacity=".45"/><rect x="31" y="24" width="20" height="16" rx="3" fill="#2563eb"/><rect x="35" y="14" width="12" height="11" rx="2" fill="#1e3a8a"/><path d="M72 102 L76 46 Q77 40 83 40 H101 Q107 40 108 46 L112 102 Z" fill="#2563eb"/><rect x="80" y="30" width="24" height="12" rx="3" fill="#93c5fd"/><rect x="85" y="60" width="14" height="22" rx="3" fill="#fff" opacity=".85"/></svg>
     <h2 id="eT">Belum ada produk</h2>
     <p id="eP">Tambahkan produk satu per satu, atau impor sekaligus dari file Excel atau CSV.</p>
     <div class="tools"><button class="btn pri w" id="eAdd" type="button">Tambah produk</button><button class="btn w" id="eImp" type="button">Impor dari file</button></div>
@@ -135,18 +134,18 @@ tr.low .stk{border-color:var(--warn);background:var(--warnbg)}tr.out .stk{border
 
 <style>
 dialog{border:0;border-radius:16px;padding:0;width:min(620px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgb(0 0 0/.3)}
-dialog::backdrop{background:rgb(4 20 13/.55)}
+dialog::backdrop{background:rgb(2 6 23/.72)}
 dialog form,.dlg{padding:22px clamp(16px,4vw,28px)}
 dialog h2{margin:0 0 14px;font-size:26px;font-weight:800;line-height:1.1}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}.grid .full{grid-column:1/-1}
 label{display:grid;gap:4px;font-size:14px;font-weight:600}label input{width:100%}.hint{font-weight:400;font-size:13px;color:var(--mut)}
-.mg{margin:0;font-size:14px;font-weight:600;color:var(--em)}.mg.bad{color:var(--bad)}
+.mg{margin:0;font-size:14px;font-weight:600;color:var(--acc)}.mg.bad{color:var(--bad)}
 .err{color:var(--bad);font-weight:600;margin:12px 0 0}.err:empty{display:none}
 .dact{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
 .prev{margin-top:14px;font-size:15px}.prev:empty{display:none}.prev ul{margin:6px 0 0;padding-left:20px}
 #f-file{width:100%;padding:8px}
 .toast{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:9;display:flex;gap:14px;align-items:center;max-width:calc(100% - 24px);padding:10px 10px 10px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:600;box-shadow:0 8px 30px rgb(0 0 0/.25)}
-.toast button{background:none;border:0;color:#ff9db6;font-weight:800;min-height:40px;padding:0 10px}
+.toast button{background:none;border:0;color:#1d4ed8;font-weight:800;min-height:40px;padding:0 10px}
 @media(max-width:480px){.grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 
