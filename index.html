@@ -150,7 +150,8 @@ tr.low .stk{border-color:var(--warn);background:var(--warnbg)}tr.out .stk{border
 <div class="pad">
   <div class="ph"><div><h2>Daftar Produk</h2><p class="mut" id="pCountL"></p></div><span class="sp"></span>
     <div class="tools">
-      <button class="btn w" id="bImp" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Impor</button>
+      <button class="btn w" id="bImp" type="button" title="Impor produk baru dari file Excel/CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Stok Baru</button>
+      <button class="btn w" id="bImpAdd" type="button" title="Tambah stok produk yang sudah ada dari file Excel/CSV"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Tambah Stok</button>
       <button class="btn" id="bExp" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>Ekspor CSV</button>
       <button class="btn pri w" id="bAdd" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Tambah</button>
     </div></div>
@@ -183,7 +184,7 @@ tr.low .stk{border-color:var(--warn);background:var(--warnbg)}tr.out .stk{border
     <svg viewBox="0 0 132 110" aria-hidden="true"><ellipse cx="66" cy="104" rx="56" ry="5" fill="var(--ln)"/><rect x="22" y="38" width="38" height="64" rx="9" fill="#f6c1cc"/><rect x="22" y="38" width="10" height="64" rx="5" fill="#fff" opacity=".45"/><rect x="31" y="24" width="20" height="16" rx="3" fill="#d14d6b"/><rect x="35" y="14" width="12" height="11" rx="2" fill="#5e5d59"/><path d="M72 102 L76 46 Q77 40 83 40 H101 Q107 40 108 46 L112 102 Z" fill="#d14d6b"/><rect x="80" y="30" width="24" height="12" rx="3" fill="#f6c1cc"/><rect x="85" y="60" width="14" height="22" rx="3" fill="#fff" opacity=".85"/></svg>
     <h2 id="eT">Belum ada produk</h2>
     <p id="eP">Tambahkan produk satu per satu, atau impor sekaligus dari file Excel atau CSV.</p>
-    <div class="tools"><button class="btn pri w" id="eAdd" type="button">Tambah produk</button><button class="btn w" id="eImp" type="button">Impor dari file</button></div>
+    <div class="tools"><button class="btn pri w" id="eAdd" type="button">Tambah produk</button><button class="btn w" id="eImp" type="button">Stok Baru dari file</button></div>
   </div>
 </div>
 </section>
@@ -448,6 +449,9 @@ dialog label{display:grid;gap:4px;font-size:14px;font-weight:600}dialog label in
 .dact{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
 .prev{margin-top:14px;font-size:15px}.prev:empty{display:none}.prev ul{margin:6px 0 0;padding-left:20px}
 #f-file{width:100%;padding:8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}.seg label{cursor:pointer}.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg span{display:grid;gap:2px;height:100%;padding:10px 12px;border:1.5px solid var(--ln);border-radius:12px;background:var(--pan)}.seg small{color:var(--mut);font-size:13px;font-weight:500}
+.seg input:checked+span{border-color:var(--em);background:var(--tint);box-shadow:inset 0 0 0 1px var(--em)}.seg input:focus-visible+span{outline:3px solid var(--em);outline-offset:2px}
 #sNeedB.on{outline:3px solid var(--em);outline-offset:-3px}
 body.nocost .cst{display:none!important}
 .srch:has(.scanb) input{padding-right:52px}
@@ -636,10 +640,10 @@ body.boot #nav,body.boot #tabbar,body.boot .view{visibility:hidden}
   <h2 id="iT">Impor produk</h2>
   <p id="iD1">Pilih file Excel (.xlsx) atau CSV, misalnya hasil ekspor produk dari Olsera. Baris judul kolom bisa berisi: Nama produk, Kategori, Brand, SKU, Barcode, Satuan, Stok, Stok minimum, Harga modal atau Harga beli, Harga jual.</p>
   <p class="mut" id="iD2">Produk dengan barcode, SKU, atau nama yang sama diperbarui, tidak dibuat dua kali.</p>
-  <fieldset class="imode" id="iPMode" hidden><legend>Produk yang sudah ada (barcode/SKU sama)</legend>
-    <label class="rad"><input type="radio" name="ipstock" value="add" checked><span>Tambahkan stok di file ke stok sekarang.</span></label>
-    <label class="rad"><input type="radio" name="ipstock" value="set"><span>Ganti stok dengan angka di file. Pilih ini untuk ekspor produk Olsera, yang sudah berisi stok terbaru.</span></label>
-  </fieldset>
+  <div class="seg" id="iPMode" role="radiogroup" aria-label="Jenis impor produk" hidden>
+    <label><input type="radio" name="ipmode" value="new" checked><span><b>Stok Baru</b><small>Tambah produk baru ke katalog</small></span></label>
+    <label><input type="radio" name="ipmode" value="add"><span><b>Tambah Stok</b><small>Tambah jumlah ke stok yang ada</small></span></label>
+  </div>
   <fieldset class="imode" id="iMode" hidden><legend>Stok produk</legend>
     <label class="rad"><input type="radio" name="iapply" value="0" checked><span id="iHistT">Hanya catat sebagai riwayat. Stok tidak berubah.</span></label>
     <label class="rad"><input type="radio" name="iapply" value="1" id="iApply"><span id="iApplyT">Tambahkan jumlahnya ke stok sekarang.</span></label>
@@ -984,16 +988,21 @@ function parseCSV(t){t=t.replace(/^\ufeff/,'');const f0=t.split(/\r?\n/,1)[0],cn
   const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===d){r.push(f);f=''}else if(c==='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!=='\r')f+=c}
   if(f||r.length){r.push(f);rows.push(r)}return rows}
 let xl=null;const loadXLSX=()=>xl||(xl=new Promise((ok,no)=>{if(window.XLSX)return ok();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok();s.onerror=()=>{xl=null;no(new Error('load'))};document.head.appendChild(s)}));
-function plan(rows){let hi=-1,m=null;for(let i=0;i<Math.min(rows.length,10);i++){const mm=mapHeader(rows[i]||[]);if('name' in mm&&Object.keys(mm).length>=2){hi=i;m=mm;break}}
-  if(hi<0)throw new Error('Kolom nama produk tidak ditemukan di 10 baris pertama.');
+function plan(rows,loose){let hi=-1,m=null;for(let i=0;i<Math.min(rows.length,10);i++){const mm=mapHeader(rows[i]||[]);if((('name' in mm)||loose&&('barcode' in mm||'sku' in mm))&&Object.keys(mm).length>=2){hi=i;m=mm;break}}
+  if(hi<0)throw new Error(loose?'Kolom Barcode, SKU, atau Nama produk tidak ditemukan di 10 baris pertama.':'Kolom nama produk tidak ditemukan di 10 baris pertama.');
   const byBar=new Map(),bySku=new Map(),byNm=new Map();for(const p of D.products){if(p.barcode)byBar.set(String(p.barcode),p.id);if(p.sku)bySku.set(String(p.sku),p.id);byNm.set(String(p.name||'').toLowerCase(),p.id)}
   const seen=new Map(),out=[];
-  for(const r of rows.slice(hi+1)){const g=k=>k in m?r[m[k]]:undefined;const name=String(g('name')??'').trim();if(!name)continue;const d={name};
+  for(const r of rows.slice(hi+1)){const g=k=>k in m?r[m[k]]:undefined;const name=String(g('name')??'').trim();const d=name?{name}:{};
     for(const k of['sku','barcode','category','brand','koleksi','unit'])if(k in m){const v=String(g(k)??'').trim();if(v&&!/^[-–—]+$/.test(v))d[k]=v}
+    if(!name&&!(loose&&(d.barcode||d.sku)))continue;
     for(const k of['stock','minStock','cost','price','priceGrosir'])if(k in m){const v=num(g(k));if(!isNaN(v))d[k]=k==='stock'||k==='minStock'?Math.max(0,Math.round(v)):Math.max(0,v)}
-    const key=d.barcode||d.sku||name.toLowerCase(),id=(d.barcode&&byBar.get(d.barcode))||(d.sku&&bySku.get(d.sku))||byNm.get(name.toLowerCase())||null;
+    const key=d.barcode||d.sku||name.toLowerCase(),id=(d.barcode&&byBar.get(d.barcode))||(d.sku&&bySku.get(d.sku))||(name&&byNm.get(name.toLowerCase()))||null;
     if(seen.has(key)){Object.assign(seen.get(key).d,d);continue}const e={id,d};seen.set(key,e);out.push(e)}
   return{items:out,cols:Object.entries(m).map(([k,i])=>[LBL[k],String(rows[hi][i]??'')])}}
+function planRows(rows){let hi=-1,m=null;for(let i=0;i<Math.min(rows.length,10);i++){const mm=mapHeader(rows[i]||[]);if((('name' in mm)||'barcode' in mm||'sku' in mm)&&'stock' in mm){hi=i;m=mm;break}}if(hi<0)return[];
+  const byBar=new Map(),bySku=new Map(),byNm=new Map();for(const p of D.products){if(p.barcode)byBar.set(String(p.barcode),p.id);if(p.sku)bySku.set(String(p.sku),p.id);byNm.set(String(p.name||'').toLowerCase(),p.id)}
+  const out=[];for(const r of rows.slice(hi+1)){const g=k=>k in m?String(r[m[k]]??'').trim():'';const bc=g('barcode'),sk=g('sku'),nm=g('name');if(!bc&&!sk&&!nm)continue;
+    const id=(bc&&byBar.get(bc))||(sk&&bySku.get(sk))||(nm&&byNm.get(nm.toLowerCase()))||null,v=num(r[m.stock]);out.push({id,q:isNaN(v)?0:Math.round(v)})}return out}
 /* contacts import: Olsera Daftar Pelanggan, any contact list, or a stock-in / purchase export (supplier column) */
 const CAL={name:['nama','nama pelanggan','nama supplier','nama kontak','name','customer name','supplier name','supplier','pelanggan','customer'],phone:['telepon','no telepon','nomor telepon','no hp','nomor hp','hp','telp','phone','whatsapp','wa','mobile'],email:['email','e mail'],
   group:['customer type','tipe pelanggan','grup pelanggan','grup','group','kelompok','tipe'],address:['alamat','address'],sub:['subdistrict','kecamatan'],city:['city','kota','kabupaten kota'],prov:['state province','provinsi','province'],code:['code','kode','kode pelanggan'],note:['catatan','notes','note','keterangan'],joined:['join date','tanggal bergabung','tanggal daftar','created at']};
@@ -1036,19 +1045,37 @@ function planMoves(rows,type){const MAL={no:['no','nomor','no dokumen','nomor do
   const out=[...docs.values()].filter(d=>headerOnly||d.items.size).map(d=>({...d,no:d.no||docNo(MT[type].pre)+'-'+(d.i+1),items:[...d.items.values()],at:(Date.parse(d.date+'T12:00:00')||Date.now())+d.i}));
   return{docs:out,headerOnly,dup,skippedStatus,badQty,unknown:[...unknown],lines,emptyDocs:docs.size-out.length,cols:Object.entries(m).map(([x,i])=>[LB[x],String(rows[hi][i]??'')])}}
 let impMode='products';
-const IMPT={products:['Impor produk',null,null],
+const IMPP={new:['Stok Baru','Pilih file Excel (.xlsx) atau CSV, misalnya ekspor produk dari Olsera. Produk yang belum ada di katalog ditambahkan beserta stoknya.','Produk yang sudah ada (barcode, SKU, atau nama sama) dilewati dan tidak diubah. Untuk menambah stoknya, pakai Tambah Stok.','Tambahkan ke katalog'],
+  add:['Tambah Stok','Pilih file Excel (.xlsx) atau CSV berisi produk (Barcode, SKU, atau Nama) dan jumlahnya (kolom Stok, Qty, atau Jumlah). Jumlah di file ditambahkan ke stok sekarang.','Produk yang belum ada di katalog dilewati. Untuk menambahkannya, pakai Stok Baru.','Tambah stok']};
+let impP='new',impRows=null;
+const IMPT={products:['Stok Baru',null,null],
   customers:['Impor pelanggan','Pilih file Excel (.xlsx) atau CSV, misalnya Daftar Pelanggan dari Olsera. Kolom yang dibaca: Nama, Telepon, Email, Tipe pelanggan, Alamat, Kota, Provinsi, Kode.','Pelanggan dengan nama yang sama diperbarui, tidak dibuat dua kali.'],
   in:['Impor stok masuk','Pilih file Excel (.xlsx) atau CSV, misalnya ekspor Stok Masuk dari Olsera atau file dari tombol Download. Kolom yang dibaca: No, Tanggal, Supplier, Catatan, Status, Produk / Barcode / SKU, Qty, Harga beli.','Dokumen yang nomornya sudah ada dilewati, tidak dibuat dua kali. Dokumen berstatus Batal atau Draft juga dilewati.'],
   out:['Impor stok keluar','Pilih file Excel (.xlsx) atau CSV, misalnya file dari tombol Download. Kolom yang dibaca: No, Tanggal, Alasan, Catatan, Status, Produk / Barcode / SKU, Qty.','Dokumen yang nomornya sudah ada dilewati, tidak dibuat dua kali. Dokumen berstatus Batal atau Draft juga dilewati.'],
   suppliers:['Impor supplier','Pilih file Excel (.xlsx) atau CSV berisi daftar supplier, atau ekspor Stok Masuk / Pembelian dari Olsera (nama supplier diambil dari kolom Supplier).','Supplier dengan nama yang sama diperbarui, tidak dibuat dua kali.']};
 const IMPT0=[$('#iD1').textContent,$('#iD2').textContent];
 const impCol=m=>m==='in'||m==='out'?'moves':m;
-function openImport(mode){impMode=typeof mode==='string'?mode:'products';if(ro||!refs[impCol(impMode)])return;imp=null;
+function impPText(){const t=IMPP[impP];$('#iT').textContent=t[0];$('#iD1').textContent=t[1];$('#iD2').textContent=t[2];$('#iGo').textContent=t[3]}
+function openImport(mode,pm){impMode=typeof mode==='string'?mode:'products';if(ro||!refs[impCol(impMode)])return;imp=null;impRows=null;
   const t=IMPT[impMode],mv=impMode==='in'||impMode==='out';$('#iT').textContent=t[0];$('#iD1').textContent=t[1]||IMPT0[0];$('#iD2').textContent=t[2]||IMPT0[1];
-  $('#iMode').hidden=!mv;$('#iPMode').hidden=impMode!=='products';$('#fI [name=ipstock][value=add]').checked=true;if(mv){$('#fI [name=iapply][value="0"]').checked=true;$('#iApply').disabled=false;
+  $('#iMode').hidden=!mv;$('#iPMode').hidden=impMode!=='products';if(impMode==='products'){impP=pm==='add'?'add':'new';$(`#fI [name=ipmode][value=${impP}]`).checked=true}if(mv){$('#fI [name=iapply][value="0"]').checked=true;$('#iApply').disabled=false;
     $('#iHistT').textContent=impMode==='in'?'Hanya catat sebagai riwayat, stok tidak berubah. Pilih ini untuk data lama dari Olsera: stok di ekspor produk sudah termasuk barang yang masuk ini.':'Hanya catat sebagai riwayat, stok tidak berubah.';
-    $('#iApplyT').textContent=impMode==='in'?'Tambahkan jumlahnya ke stok sekarang (barang baru datang).':'Kurangi stok sekarang.'}$('#f-file').value='';$('#iPrev').textContent='';$('#iGo').disabled=true;$('#iGo').textContent='Impor';dI.showModal()}
-$('#bImp').addEventListener('click',openImport);$('#conImp').addEventListener('click',()=>openImport(R.k));$('#eImp').addEventListener('click',openImport);$('#iX').addEventListener('click',()=>dI.close());
+    $('#iApplyT').textContent=impMode==='in'?'Tambahkan jumlahnya ke stok sekarang (barang baru datang).':'Kurangi stok sekarang.'}$('#f-file').value='';$('#iPrev').textContent='';$('#iGo').disabled=true;$('#iGo').textContent='Impor';if(impMode==='products')impPText();dI.showModal()}
+$('#bImp').addEventListener('click',()=>openImport('products','new'));$('#bImpAdd').addEventListener('click',()=>openImport('products','add'));$('#conImp').addEventListener('click',()=>openImport(R.k));$('#eImp').addEventListener('click',()=>openImport('products','new'));
+$('#iPMode').addEventListener('change',e=>{if(e.target.name!=='ipmode')return;impP=e.target.value;impPText();if(impRows)try{previewProducts()}catch(x){$('#iPrev').textContent='File tidak bisa dibaca. '+(x&&x.message||'')}});
+/* product import preview: Stok Baru = only products not in the catalog; Tambah Stok = only products already in it */
+function previewProducts(){const pv=$('#iPrev'),all=plan(impRows,impP==='add'),go=$('#iGo');go.disabled=true;
+  if(impP==='new'){const nw=all.items.filter(x=>!x.id&&x.d.name),old=all.items.length-nw.length;imp={...all,items:nw};
+    if(!all.items.length){pv.textContent='Tidak ada baris produk yang bisa dibaca.';return}
+    pv.innerHTML=nw.length?`<b>${esc(nf.format(nw.length))} produk baru akan ditambahkan ke katalog.</b>${old?` ${esc(nf.format(old))} produk sudah ada, dilewati.`:''}<ul>${all.cols.map(([a,b])=>`<li>${esc(a)} ← kolom "${esc(b)}"</li>`).join('')}</ul>`
+      :`<b>Semua ${esc(nf.format(old))} produk di file sudah ada di katalog.</b> Pakai <b>Tambah Stok</b> untuk menambah stoknya.`;go.disabled=!nw.length;return}
+  if(!all.cols.some(([a])=>a==='Stok'))throw new Error('Kolom jumlah tidak ditemukan. Beri judul kolom Stok, Qty, atau Jumlah.');
+  const agg=new Map();let unknown=0,zero=0;for(const it of planRows(impRows)){if(!it.id){unknown++;continue}const q=+it.q||0;if(!(q>0)){zero++;continue}agg.set(it.id,(agg.get(it.id)||0)+q)}
+  const list=[...agg].map(([id,q])=>{const p=IDX.products.get(id);return{pid:id,name:p?p.name:'',q,before:+(p&&p.stock)||0}}).filter(x=>x.name);imp={...all,items:[],add:list};
+  if(!list.length){pv.innerHTML=`<b>Tidak ada stok yang bisa ditambahkan.</b>${unknown?` ${esc(nf.format(unknown))} produk belum ada di katalog (pakai Stok Baru).`:''}${zero?` ${esc(nf.format(zero))} baris jumlahnya 0.`:''}`;return}
+  const tot=list.reduce((a,x)=>a+x.q,0);
+  pv.innerHTML=`<b>Stok ${esc(nf.format(list.length))} produk akan bertambah, total +${esc(nf.format(tot))}.</b>${unknown?` ${esc(nf.format(unknown))} produk belum ada di katalog, dilewati.`:''}${zero?` ${esc(nf.format(zero))} baris jumlahnya 0, dilewati.`:''}`
+    +`<ul>${list.slice(0,5).map(x=>`<li>${esc(x.name)}: ${esc(nf.format(x.before))} → ${esc(nf.format(x.before+x.q))}</li>`).join('')}${list.length>5?`<li>… dan ${esc(nf.format(list.length-5))} lainnya</li>`:''}</ul>`;go.disabled=false}$('#iX').addEventListener('click',()=>dI.close());
 $('#f-file').addEventListener('change',async e=>{const f=e.target.files[0],pv=$('#iPrev');imp=null;$('#iGo').disabled=true;if(!f)return;pv.textContent='Membaca file…';
   try{let rows;if(/\.(csv|txt)$/i.test(f.name))rows=parseCSV(await f.text());
     else{pv.textContent='Memuat pembaca Excel…';await loadXLSX();pv.textContent='Membaca file…';const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:true,defval:''})}
@@ -1060,7 +1087,8 @@ $('#f-file').addEventListener('change',async e=>{const f=e.target.files[0],pv=$(
       $('#iApply').disabled=imp.headerOnly;if(imp.headerOnly)$('#fI [name=iapply][value="0"]').checked=true;
       if(!imp.docs.length){pv.innerHTML=`<b>Tidak ada dokumen ${esc(t)} baru untuk diimpor.</b>${notes.length?'<ul>'+notes.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':''}`;return}
       pv.innerHTML=`<b>${esc(nf.format(imp.docs.length))} dokumen ${esc(t)} siap diimpor${imp.headerOnly?'':`, ${esc(nf.format(imp.lines))} baris produk`}.</b>${notes.length?'<ul>'+notes.map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':''}<ul>${imp.cols.map(([a,b])=>`<li>${esc(a)} ← kolom "${esc(b)}"</li>`).join('')}</ul>`;$('#iGo').disabled=false;return}
-    imp=impMode==='products'?plan(rows):planContacts(rows,impMode);const what={products:'produk',customers:'pelanggan',suppliers:'supplier'}[impMode];const nw=imp.items.filter(x=>!x.id).length,up=imp.items.length-nw;if(!imp.items.length){pv.textContent=`Tidak ada baris ${what} yang bisa dibaca.`;return}
+    if(impMode==='products'){impRows=rows;previewProducts();return}
+    imp=planContacts(rows,impMode);const what={products:'produk',customers:'pelanggan',suppliers:'supplier'}[impMode];const nw=imp.items.filter(x=>!x.id).length,up=imp.items.length-nw;if(!imp.items.length){pv.textContent=`Tidak ada baris ${what} yang bisa dibaca.`;return}
     pv.innerHTML=`<b>${esc(nf.format(imp.items.length))} ${what} ditemukan:</b> ${esc(nf.format(nw))} baru, ${esc(nf.format(up))} diperbarui.<ul>${imp.cols.map(([a,b])=>`<li>${esc(a)} ← kolom "${esc(b)}"</li>`).join('')}</ul>`;$('#iGo').disabled=false}
   catch(x){pv.textContent=x&&x.message==='load'?'Pembaca Excel tidak bisa dimuat. Simpan file sebagai CSV lalu coba lagi.':'File tidak bisa dibaca. '+(x&&x.message?x.message:'')}});
 $('#fI').addEventListener('submit',async e=>{e.preventDefault();if(!imp||!refs[impCol(impMode)]||ro)return;const items=imp.items,go2=$('#iGo'),now=Date.now();go2.disabled=true;let n=0;
@@ -1081,12 +1109,14 @@ $('#fI').addEventListener('submit',async e=>{e.preventDefault();if(!imp||!refs[i
       return put(k,nid(k),{name:'',phone:'',email:'',address:'',note:'',group:'',code:'',...d,createdAt:createdAt||now,updatedAt:now})},d=>{n=d;go2.textContent=`Mengimpor ${nf.format(d)}/${nf.format(items.length)}…`});
     dI.close();toast(`${nf.format(items.length)} ${k==='customers'?'pelanggan':'supplier'} diimpor`)}
     catch(x){go2.textContent='Impor';fail(x);$('#iPrev').textContent=`Berhenti setelah ${nf.format(n)}. Coba impor lagi; yang sudah masuk akan diperbarui, tidak dobel.`}return}
-  const addMode=$('#fI [name=ipstock]:checked').value==='add';
-  const adj=items.filter(it=>it.id&&'stock' in it.d&&IDX.products.has(it.id)).map(it=>{const b=+IDX.products.get(it.id).stock||0;return{pid:it.id,name:it.d.name,before:b,after:addMode?b+it.d.stock:it.d.stock}}).filter(x=>x.after!==x.before);
-  try{await pool(items,it=>{if(it.id){if(addMode&&'stock' in it.d){const{stock,...rest}=it.d;return upd('products',it.id,{...rest,updatedAt:now}).then(()=>stock?incStock(it.id,stock):null)}return upd('products',it.id,{...it.d,updatedAt:now})}const id=nid('products');return put('products',id,{category:'',brand:'',koleksi:'',sku:'',barcode:'',unit:'Pcs',stock:0,minStock:0,cost:0,price:0,priceGrosir:0,...it.d,createdAt:now,updatedAt:now})},d=>{n=d;go2.textContent=`Mengimpor ${nf.format(d)}/${nf.format(items.length)}…`});
-    if(adj.length)await put('moves',nid('moves'),adjDoc(adj,addMode?'Impor file (stok ditambah)':'Impor file'));
-    dI.close();toast(`${nf.format(items.length)} produk diimpor`)}
-  catch(x){go2.textContent='Impor';fail(x);$('#iPrev').textContent=`Berhenti setelah ${nf.format(n)} produk. Coba impor lagi; produk yang sudah masuk akan diperbarui, tidak dobel.`}});
+  if(imp.add){const list=imp.add;/* Tambah Stok */
+    try{await pool(list,x=>incStock(x.pid,x.q),d=>{n=d;go2.textContent=`Menambah stok ${nf.format(d)}/${nf.format(list.length)}…`});
+      await put('moves',nid('moves'),adjDoc(list.map(x=>({pid:x.pid,name:x.name,before:x.before,after:x.before+x.q})),'Tambah Stok dari file'));
+      dI.close();toast(`Stok ${nf.format(list.length)} produk ditambah`)}
+    catch(x){go2.textContent=IMPP.add[3];fail(x);$('#iPrev').textContent=`Berhenti setelah ${nf.format(n)} produk. Periksa stoknya dulu sebelum mengimpor lagi, supaya tidak ditambah dua kali.`}return}
+  try{await pool(items,it=>put('products',nid('products'),{category:'',brand:'',koleksi:'',sku:'',barcode:'',unit:'Pcs',stock:0,minStock:0,cost:0,price:0,priceGrosir:0,...it.d,createdAt:now,updatedAt:now}),d=>{n=d;go2.textContent=`Menambahkan ${nf.format(d)}/${nf.format(items.length)}…`});
+    dI.close();toast(`${nf.format(items.length)} produk baru ditambahkan`)}
+  catch(x){go2.textContent=IMPP.new[3];fail(x);$('#iPrev').textContent=`Berhenti setelah ${nf.format(n)} produk. Impor lagi: produk yang sudah masuk akan dilewati.`}});
 const PCOLS=[['Nama','name'],['Kategori','category'],['Brand','brand'],['Koleksi','koleksi'],['SKU','sku'],['Barcode','barcode'],['Satuan','unit'],['Stok','stock'],['Stok minimum','minStock'],['Harga modal','cost'],['Harga jual','price'],['Harga grosir','priceGrosir']];
 const exportProducts=()=>{const C=PCOLS.filter(c=>canCost()||c[1]!=='cost');return D.products.length?saveFile(`produk-${today()}.csv`,toCSV(C.map(c=>c[0]),[...D.products].sort(byName).map(p=>C.map(c=>p[c[1]])))):toast('Belum ada produk untuk diekspor.')};
 $('#bExp').addEventListener('click',exportProducts);$('#lstExp').addEventListener('click',exportProducts);
