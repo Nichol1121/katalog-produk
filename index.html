@@ -101,8 +101,8 @@ tbody tr:hover td{background:var(--hov)}
 .ld{text-align:center;color:var(--mut);padding:40px 10px}.lnk{background:none;border:0;padding:0;color:var(--acct);font-weight:700;text-decoration:underline}
 .pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:12px;color:var(--mut);font-size:14px}.pager:empty{display:none}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
-.fig{background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:14px 16px;text-align:left;color:inherit;display:block}
-.fig b{display:block;font-size:clamp(22px,2.4vw,30px);font-weight:800;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}.fig span{display:block;font-size:14px;color:var(--mut);margin-top:4px}
+.fig{background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:14px 16px;text-align:left;color:inherit;display:block;min-width:0;overflow:hidden}
+.fig b{display:block;font-size:clamp(22px,2.4vw,30px);font-weight:800;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}.fig b.wrap{white-space:normal;overflow-wrap:anywhere}.fig span{display:block;font-size:14px;color:var(--mut);margin-top:4px}
 button.fig.alert b{color:var(--bad)}button.fig.alert span{text-decoration:underline;text-underline-offset:3px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}
 .card{background:var(--pan);border:1px solid var(--ln);border-radius:12px;padding:16px}.card h3{margin:0 0 10px;font-size:18px}
@@ -803,6 +803,12 @@ const pageOf=(key,a)=>a.slice((PG[key]-1)*PER,PG[key]*PER);
 const bars=(list,fmt)=>{if(!list.length)return'<p class="mut">Belum ada data.</p>';const mx=Math.max(1,...list.map(x=>x[1]));
   return list.map(([l,v])=>`<div class="brow"><span>${esc(l)}</span><div class="bt"><i style="width:${Math.max(0,v/mx*100).toFixed(1)}%"></i></div><b>${esc(fmt(v))}</b></div>`).join('')};
 const COSTRE=/laba|modal|hpp|margin|nilai beli|harga beli/i;
+/* big numbers in the summary boxes shrink to fit their box (never below 14px; if still too long, they wrap) */
+function fitFigs(){for(const b of document.querySelectorAll('.fig b')){if(!b.offsetParent)continue;b.style.fontSize='';b.classList.remove('wrap');const w=b.clientWidth,sw=b.scrollWidth;if(!w||sw<=w)continue;
+  const fs=parseFloat(getComputedStyle(b).fontSize),n=Math.floor(fs*w/sw*0.98*10)/10;if(n>=14)b.style.fontSize=n+'px';else{b.style.fontSize='14px';b.classList.add('wrap')}}}
+let fitQ=0;const fitSoon=()=>{if(!fitQ)fitQ=requestAnimationFrame(()=>{fitQ=0;fitFigs()})};
+{const ro=new ResizeObserver(fitSoon),mo=new MutationObserver(fitSoon);for(const g of document.querySelectorAll('.figs')){ro.observe(g);mo.observe(g,{childList:true,subtree:true,characterData:true})}
+  window.addEventListener('resize',fitSoon);if(document.fonts)document.fonts.ready.then(fitSoon)}
 const figs=list=>(canCost()?list:list.filter(x=>!COSTRE.test(x[1]))).map(([v,l,cls,id])=>id?`<button type="button" class="fig ${cls||''}" id="${id}"><b>${esc(v)}</b><span>${esc(l)}</span></button>`:`<div class="fig"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
 
 /* ================= nav ================= */
