@@ -139,7 +139,7 @@ button.fig.alert b{color:var(--bad)}button.fig.alert span{text-decoration:underl
 .nm{min-width:220px}.code span{display:block;font-size:13px;font-variant-numeric:tabular-nums}.code .bc{color:var(--mut)}
 .stk{width:84px;min-height:40px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
 tr.low .stk{border-color:var(--warn);background:var(--warnbg)}tr.out .stk{border-color:var(--bad);background:var(--badbg);color:var(--bad)}
-.tag{display:block;font-size:12px;font-weight:700;margin-top:4px}tr.low .tag{color:var(--warn)}tr.out .tag{color:var(--bad)}
+.tag{display:block;font-size:12px;font-weight:700;margin-top:4px}.sub.xp-soon{color:var(--warn);font-weight:700}.sub.xp-bad{color:var(--bad);font-weight:700}tr.low .tag{color:var(--warn)}tr.out .tag{color:var(--bad)}
 .act{white-space:nowrap;text-align:right}.ro .act,.ro .ck{display:none}
 .ck{width:44px}.ck input{width:20px;height:20px;min-height:0;accent-color:var(--em);margin:10px 0 0}th.ck input{margin:0}
 .bulk{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;padding:6px 6px 6px 14px;border-radius:10px;background:var(--ink);color:var(--bg);font-weight:600}.bulk .sp{flex:1}.bulk .btn{min-height:38px}
@@ -165,8 +165,8 @@ tr.low .stk{border-color:var(--warn);background:var(--warnbg)}tr.out .stk{border
     <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Cari produk, SKU, atau scan barcode" aria-label="Cari produk" autocomplete="off"><button type="button" class="scanb" data-scan="q" aria-label="Scan barcode atau QR dengan kamera" title="Scan barcode / QR"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M7 9v6M10 9v6M13 9v6M17 9v6"/></svg></button></label>
     <select id="fCat" aria-label="Kategori"><option value="">Semua kategori</option></select>
     <select id="fBrand" aria-label="Brand"><option value="">Semua brand</option></select>
-    <select id="fStock" aria-label="Status stok"><option value="">Semua stok</option><option value="need">Perlu restok</option><option value="low">Menipis</option><option value="out">Habis</option><option value="ok">Aman</option></select>
-    <select id="fSort" aria-label="Urutkan"><option value="name">Nama A–Z</option><option value="stockAsc">Stok terendah</option><option value="stockDesc">Stok tertinggi</option><option value="price">Harga jual tertinggi</option><option value="margin" class="cst">Margin tertinggi</option><option value="new">Terbaru ditambah</option></select>
+    <select id="fStock" aria-label="Status stok"><option value="">Semua stok</option><option value="need">Perlu restok</option><option value="low">Menipis</option><option value="out">Habis</option><option value="ok">Aman</option><option value="exp">Kedaluwarsa / ≤ 3 bulan</option></select>
+    <select id="fSort" aria-label="Urutkan"><option value="name">Nama A–Z</option><option value="stockAsc">Stok terendah</option><option value="stockDesc">Stok tertinggi</option><option value="price">Harga jual tertinggi</option><option value="margin" class="cst">Margin tertinggi</option><option value="new">Terbaru ditambah</option><option value="exp">Kedaluwarsa terdekat</option></select>
   </div>
   <div class="bulk" id="bulk" hidden><span id="bN"></span><span class="sp"></span><button class="btn" id="bClr" type="button">Batal pilih</button><button class="btn dng" id="bDel" type="button">Hapus</button></div>
   <div class="scroll" id="tblw">
@@ -513,6 +513,7 @@ body.boot #nav,body.boot #tabbar,body.boot .view{visibility:hidden}
     <label>Stok<input id="f-stock" type="number" min="0" step="1" inputmode="numeric"></label>
     <label>Satuan<input id="f-unit" list="dl-unit" autocomplete="off"></label>
     <label class="full">Stok minimum<input id="f-min" type="number" min="0" step="1" inputmode="numeric"><span class="hint">Ditandai "Menipis" saat stok sama atau di bawah angka ini.</span></label>
+    <label class="full">Tanggal kedaluwarsa<input id="f-exp" type="date" min="2000-01-01" max="2199-12-31"><span class="hint">Opsional. Ditandai merah saat sudah lewat, kuning saat tinggal 3 bulan atau kurang.</span></label>
   </div>
   <p class="err" id="fErr" role="alert"></p>
   <div class="dact"><button type="button" class="btn" id="fX">Batal</button><button class="btn pri" id="fS">Simpan</button></div>
@@ -860,6 +861,11 @@ function rLists(){const uniq=a=>[...new Set(a.filter(Boolean).map(String))].sort
   const o=l=>l.map(x=>`<option value="${esc(x)}">`).join('');
   $('#dl-cat').innerHTML=o(cats);$('#dl-brand').innerHTML=o(brs);$('#dl-sup').innerHTML=o(sups);$('#dl-unit').innerHTML=o(units);$('#dl-cgroup').innerHTML=o(grps);$('#dl-kol').innerHTML=o(uniq(D.products.map(p=>p.koleksi)))}
 const stockState=p=>{const s=+p.stock||0,m=+p.minStock||0;return s<=0?'out':s<=m?'low':'ok'};
+/* expiry date (YYYY-MM-DD): 'bad' = past, 'soon' = within 3 months, 'ok', '' = none */
+const XP_SOON=90;
+const expDays=p=>{if(!p.expiry)return null;const t=new Date(p.expiry+'T00:00:00')-new Date(today()+'T00:00:00');return isNaN(t)?null:Math.round(t/864e5)};
+const expState=p=>{const d=expDays(p);return d==null?'':d<0?'bad':d<=XP_SOON?'soon':'ok'};
+const expLabel=p=>{const d=expDays(p);if(d==null)return'';return d<0?`Kedaluwarsa ${fmtD(p.expiry)}`:d<=XP_SOON?`Exp ${fmtD(p.expiry)} · ${d===0?'hari ini':d+' hari lagi'}`:`Exp ${fmtD(p.expiry)}`};
 const margin=p=>(+p.price||0)-(+p.cost||0);
 const liveSales=()=>D.sales.filter(s=>s.status!=='void');
 function rangeOf(k){const t=today();switch(k){case'today':return[t,t];case'yesterday':{const y=addDays(t,-1);return[y,y]}case'7':return[addDays(t,-6),t];case'30':return[addDays(t,-29),t];case'month':return[t.slice(0,8)+'01',t];
@@ -881,9 +887,9 @@ $('#dFigs').addEventListener('click',e=>{if(e.target.closest('#dNeed')){if(S.sf!
 /* ================= produk ================= */
 const S={q:'',cat:'',brand:'',sf:'',sort:'name',pg:1,per:50};
 let editing=null,imp=null;const sel=new Set();
-const SORT={name:byName,stockAsc:(x,y)=>(+x.stock||0)-(+y.stock||0),stockDesc:(x,y)=>(+y.stock||0)-(+x.stock||0),price:(x,y)=>(+y.price||0)-(+x.price||0),margin:(x,y)=>{const a=+x.price?margin(x)/+x.price:0,b=+y.price?margin(y)/+y.price:0;return b-a},new:(x,y)=>(y.createdAt||0)-(x.createdAt||0)};
+const SORT={name:byName,stockAsc:(x,y)=>(+x.stock||0)-(+y.stock||0),stockDesc:(x,y)=>(+y.stock||0)-(+x.stock||0),price:(x,y)=>(+y.price||0)-(+x.price||0),margin:(x,y)=>{const a=+x.price?margin(x)/+x.price:0,b=+y.price?margin(y)/+y.price:0;return b-a},new:(x,y)=>(y.createdAt||0)-(x.createdAt||0),exp:(x,y)=>(x.expiry?0:1)-(y.expiry?0:1)||String(x.expiry||'').localeCompare(String(y.expiry||''))||byName(x,y)};
 function prodView(){const q=S.q.trim().toLowerCase();
-  return D.products.filter(p=>(!S.cat||p.category===S.cat)&&(!S.brand||p.brand===S.brand)&&(!S.sf||(S.sf==='need'?stockState(p)!=='ok':stockState(p)===S.sf))&&has(q,p.name,p.sku,p.barcode,p.brand,p.category)).sort(SORT[S.sort]||byName)}
+  return D.products.filter(p=>(!S.cat||p.category===S.cat)&&(!S.brand||p.brand===S.brand)&&(!S.sf||(S.sf==='need'?stockState(p)!=='ok':S.sf==='exp'?['bad','soon'].includes(expState(p)):stockState(p)===S.sf))&&has(q,p.name,p.sku,p.barcode,p.brand,p.category)).sort(SORT[S.sort]||byName)}
 let fsig='';
 function prodFilters(){const uniq=a=>[...new Set(a.filter(Boolean).map(String))].sort((x,y)=>x.localeCompare(y,'id'));
   const cats=uniq(D.products.map(p=>p.category)),brs=uniq(D.products.map(p=>p.brand));const s=JSON.stringify([cats,brs,S.cat,S.brand]);if(s===fsig)return;fsig=s;
@@ -892,7 +898,7 @@ function prodFilters(){const uniq=a=>[...new Set(a.filter(Boolean).map(String))]
 function prow(p){const st=stockState(p),m=margin(p),pct=+p.price?m/+p.price*100:0;
   return `<tr data-id="${esc(p.id)}" class="${st}">
 <td class="ck"><input type="checkbox" class="pick" aria-label="Pilih ${esc(p.name)}"${sel.has(p.id)?' checked':''}></td>
-<td class="nm"><button type="button" class="ln edit">${esc(p.name)}</button><span class="sub">${esc([p.category,p.brand,p.koleksi].filter(Boolean).join(' · '))}</span></td>
+<td class="nm"><button type="button" class="ln edit">${esc(p.name)}</button><span class="sub">${esc([p.category,p.brand,p.koleksi].filter(Boolean).join(' · '))}</span>${p.expiry?`<span class="sub xp-${expState(p)}">${esc(expLabel(p))}</span>`:''}</td>
 <td class="code">${p.sku?`<span>${esc(p.sku)}</span>`:''}${p.barcode?`<span class="bc">${esc(p.barcode)}</span>`:''}</td>
 <td><input class="stk" type="number" inputmode="numeric" min="0" step="1" value="${esc(+p.stock||0)}" aria-label="Stok ${esc(p.name)}"${ro?' disabled':''}><span class="tag">${st==='out'?'Habis':st==='low'?'Menipis':''}</span></td>
 <td>${esc(p.unit||'Pcs')}</td><td class="n cst">${esc(rp(p.cost))}</td><td class="n b">${esc(rp(p.price))}${+p.priceGrosir?`<span class="sub">Grosir ${esc(rp(p.priceGrosir))}</span>`:''}</td>
@@ -936,9 +942,9 @@ $('#all').addEventListener('change',e=>{for(const x of tb.querySelectorAll('tr[d
 $('#bClr').addEventListener('click',()=>{sel.clear();render()});$('#bDel').addEventListener('click',()=>askDelProducts([...sel]));
 
 /* product form */
-const FK=['name','cat','brand','kol','sku','bar','cost','price','grosir','stock','unit','min'];const fv=k=>$('#f-'+k);
+const FK=['name','cat','brand','kol','sku','bar','cost','price','grosir','stock','unit','min','exp'];const fv=k=>$('#f-'+k);
 const readForm=()=>Object.fromEntries(FK.map(k=>[k,fv(k).value]));const fillForm=o=>FK.forEach(k=>{fv(k).value=o[k]??''});
-const toForm=p=>({name:p.name||'',cat:p.category||'',brand:p.brand||'',kol:p.koleksi||'',sku:p.sku||'',bar:p.barcode||'',cost:p.cost==null||p.cost===''?'':nf.format(+p.cost||0),price:p.price==null||p.price===''?'':nf.format(+p.price||0),grosir:+p.priceGrosir?nf.format(+p.priceGrosir):'',stock:String(+p.stock||0),unit:p.unit||'Pcs',min:String(+p.minStock||0)});
+const toForm=p=>({name:p.name||'',cat:p.category||'',brand:p.brand||'',kol:p.koleksi||'',sku:p.sku||'',bar:p.barcode||'',cost:p.cost==null||p.cost===''?'':nf.format(+p.cost||0),price:p.price==null||p.price===''?'':nf.format(+p.price||0),grosir:+p.priceGrosir?nf.format(+p.priceGrosir):'',stock:String(+p.stock||0),unit:p.unit||'Pcs',min:String(+p.minStock||0),exp:p.expiry||''});
 function updMg(){const el=$('#fMg'),c=fv('cost').value.trim()===''?0:num(fv('cost').value),p=num(fv('price').value);if(isNaN(c)||isNaN(p)){el.textContent='';el.className='cst full mg';return}
   const m=p-c;el.textContent=m<0?`Harga jual di bawah modal: rugi ${rp(-m)} per item`:`Laba ${rp(m)} per item · margin ${nf.format(p?Math.round(m/p*1000)/10:0)}%`;el.className='cst full mg'+(m<0?' bad':'')}
 function openForm(id,draft){if(ro||(!refs.products&&!draft))return;const p=id?IDX.products.get(id):null;editing=draft?(draft.id||null):(p?id:null);
@@ -954,6 +960,7 @@ $('#fF').addEventListener('submit',async e=>{e.preventDefault();if(ro||!refs.pro
   const grosir=v.grosir.trim()===''?0:num(v.grosir);if(isNaN(grosir)||grosir<0)return err('Harga grosir harus berupa angka.');
   const stock=v.stock.trim()===''?0:Number(v.stock),min=v.min.trim()===''?0:Number(v.min);
   if(!Number.isInteger(stock)||stock<0)return err('Stok harus bilangan bulat 0 atau lebih.');if(!Number.isInteger(min)||min<0)return err('Stok minimum harus bilangan bulat 0 atau lebih.');
+  const expiry=v.exp.trim();if(expiry&&!/^\d{4}-\d{2}-\d{2}$/.test(expiry))return err('Tanggal kedaluwarsa tidak valid.');
   const bar=v.bar.trim(),sku=v.sku.trim();
   const dB=bar&&D.products.find(p=>p.id!==editing&&String(p.barcode??'')===bar),dS2=sku&&D.products.find(p=>p.id!==editing&&String(p.sku??'')===sku);
   if(!editing&&(dB||dS2)){const ex=dB||dS2,what=dB?'barcode':'SKU';/* same product already in the catalog: add to its stock instead of a duplicate */
@@ -962,7 +969,7 @@ $('#fF').addEventListener('submit',async e=>{e.preventDefault();if(ro||!refs.pro
     return askConfirm(`Tambah stok "${ex.name}"?`,[`${what==='SKU'?'SKU':'Barcode'} sama dengan produk yang sudah ada.`,`Stok ${nf.format(before)} + ${nf.format(stock)} = ${nf.format(before+stock)}`,'Nama, harga, dan data lain tidak diubah.'],'Tambah stok',async()=>{
       try{await incStock(ex.id,stock);await put('moves',nid('moves'),adjDoc([{pid:ex.id,name:ex.name,before,after:before+stock}],'Tambah stok (produk sama)'));dF.close();toast(`Stok ${ex.name} ditambah ${nf.format(stock)}`)}catch(x){fail(x)}})}
   if(dB)return err(`Barcode ini sudah dipakai "${dB.name}".`);if(dS2)return err(`SKU ini sudah dipakai "${dS2.name}".`);
-  const data={name,category:v.cat.trim(),brand:v.brand.trim(),koleksi:v.kol.trim(),sku,barcode:bar,unit:v.unit.trim()||'Pcs',stock,minStock:min,cost,price,priceGrosir:grosir};
+  const data={name,category:v.cat.trim(),brand:v.brand.trim(),koleksi:v.kol.trim(),sku,barcode:bar,unit:v.unit.trim()||'Pcs',stock,minStock:min,cost,price,priceGrosir:grosir,expiry};
   $('#fS').disabled=true;
   try{if(editing){const id=editing,prev=IDX.products.get(id);if(!prev)return err('Produk ini tidak ditemukan, mungkin sudah dihapus.');
       const ch={},old={};for(const k in data)if((prev[k]??'')!==data[k]){ch[k]=data[k];old[k]=prev[k]??''}
@@ -984,11 +991,27 @@ function askDelProducts(ids){if(ro)return;const list=ids.map(id=>IDX.products.ge
 
 /* import / export products */
 const AL={name:['nama produk','nama barang','nama','produk','product name','product','name','item'],sku:['sku','kode produk','kode barang','kode','product code','code'],barcode:['barcode','kode barcode','ean','upc'],category:['kategori','kategori produk','category'],brand:['brand','merek','merk'],koleksi:['koleksi','collection','collections','koleksi produk'],unit:['satuan','unit','uom'],stock:['stock qty','stok qty','qty stok','stok','stock','qty','jumlah','quantity','stok tersedia','stok akhir'],minStock:['low stock alert','peringatan stok','stok minimum','minimum stok','min stok','stok min','min stock','minimum stock'],cost:['harga modal','harga beli','modal','harga pokok','hpp','cost','cost price','buy price'],price:['pos sell price','harga jual pos','harga jual di toko','harga jual','harga','price','sell price','selling price'],priceGrosir:['harga grosir','harga jual grosir','wholesale price','grosir price','grosir']};
-const LBL={name:'Nama',sku:'SKU',barcode:'Barcode',category:'Kategori',brand:'Brand',koleksi:'Koleksi',unit:'Satuan',stock:'Stok',minStock:'Stok minimum',cost:'Harga modal',price:'Harga jual',priceGrosir:'Harga grosir'};
+const LBL={expiry:'Tanggal kedaluwarsa',name:'Nama',sku:'SKU',barcode:'Barcode',category:'Kategori',brand:'Brand',koleksi:'Koleksi',unit:'Satuan',stock:'Stok',minStock:'Stok minimum',cost:'Harga modal',price:'Harga jual',priceGrosir:'Harga grosir'};
 const norm=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+AL.expiry=['tanggal kedaluwarsa','tgl kedaluwarsa','kedaluwarsa','tanggal kadaluarsa','tgl kadaluarsa','kadaluarsa','kadaluwarsa','expired date','expiry date','expiration date','exp date','tanggal expired','tgl expired','tgl exp','expired','expiry','expiration','exp','ed','best before'];
+/* expiry from a spreadsheet cell: Excel date, 2027-05-31, 31/05/2027, 05/2027, Mei 2027, 31 Mei 2027 (month only = end of month) */
+const MON={jan:1,januari:1,january:1,feb:2,februari:2,february:2,mar:3,maret:3,march:3,apr:4,april:4,mei:5,may:5,jun:6,juni:6,june:6,jul:7,juli:7,july:7,agu:8,agt:8,ags:8,agustus:8,aug:8,august:8,sep:9,sept:9,september:9,okt:10,oktober:10,oct:10,october:10,nov:11,november:11,des:12,desember:12,dec:12,december:12};
+function parseExp(v){if(v==null||v==='')return null;
+  const mk=(y,m,d)=>{if(y<100)y+=2000;if(!(y>=2000&&y<=2199&&m>=1&&m<=12))return null;const last=new Date(y,m,0).getDate();if(d==null)d=last;return d>=1&&d<=last?y+'-'+pad(m)+'-'+pad(d):null};
+  if(typeof v==='number'){if(v<36526||v>120000)return null;const d=new Date((Math.floor(v)-25569)*864e5);return mk(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate())}
+  if(v instanceof Date)return isNaN(v)?null:mk(v.getFullYear(),v.getMonth()+1,v.getDate());
+  const s=String(v).trim().toLowerCase();let m;if(!s)return null;
+  if(/^\d{5}(\.\d+)?$/.test(s))return parseExp(+s);
+  if(m=s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?:[t\s].*)?$/))return mk(+m[1],+m[2],+m[3]);
+  if(m=s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})$/))return mk(+m[3],+m[2],+m[1]);
+  if(m=s.match(/^(\d{4})[-/.](\d{1,2})$/))return mk(+m[1],+m[2]);
+  if(m=s.match(/^(\d{1,2})[-/.](\d{2}|\d{4})$/))return mk(+m[2],+m[1]);
+  if(m=s.match(/^(?:(\d{1,2})[\s-]+)?([a-z]+)\.?[\s-]+(\d{2}|\d{4})$/)){const mo=MON[m[2]];if(mo)return mk(+m[3],mo,m[1]?+m[1]:null)}
+  return null}
+const EXACT_ONLY=new Set(['expired','expiry','expiration']); /* e.g. Olsera's use_expired_fifo is a setting, not a date */
 function mapHeader(h,T=AL){const n=h.map(norm),m={},used=new Set();
   for(const[k,al]of Object.entries(T))for(const a of al){const i=n.findIndex((x,j)=>!used.has(j)&&x===a);if(i>=0){m[k]=i;used.add(i);break}}
-  for(const[k,al]of Object.entries(T)){if(k in m)continue;for(const a of[...al].sort((x,y)=>y.length-x.length)){if(a.length<6&&!a.includes(' '))continue;const i=n.findIndex((x,j)=>!used.has(j)&&x.includes(a));if(i>=0){m[k]=i;used.add(i);break}}}
+  for(const[k,al]of Object.entries(T)){if(k in m)continue;for(const a of[...al].sort((x,y)=>y.length-x.length)){if(a.length<6&&!a.includes(' ')||EXACT_ONLY.has(a))continue;const i=n.findIndex((x,j)=>!used.has(j)&&x.includes(a));if(i>=0){m[k]=i;used.add(i);break}}}
   return m}
 function parseCSV(t){t=t.replace(/^\ufeff/,'');const f0=t.split(/\r?\n/,1)[0],cnt=c=>f0.split(c).length;const d=cnt(';')>cnt(',')&&cnt(';')>=cnt('\t')?';':cnt('\t')>cnt(',')?'\t':',';
   const rows=[];let r=[],f='',q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===d){r.push(f);f=''}else if(c==='\n'){r.push(f);rows.push(r);r=[];f=''}else if(c!=='\r')f+=c}
@@ -1001,6 +1024,7 @@ function plan(rows,loose){let hi=-1,m=null;for(let i=0;i<Math.min(rows.length,10
   for(const r of rows.slice(hi+1)){const g=k=>k in m?r[m[k]]:undefined;const name=String(g('name')??'').trim();const d=name?{name}:{};
     for(const k of['sku','barcode','category','brand','koleksi','unit'])if(k in m){const v=String(g(k)??'').trim();if(v&&!/^[-–—]+$/.test(v))d[k]=v}
     if(!name&&!(loose&&(d.barcode||d.sku)))continue;
+    if('expiry' in m){const e=parseExp(g('expiry'));if(e)d.expiry=e}
     for(const k of['stock','minStock','cost','price','priceGrosir'])if(k in m){const v=num(g(k));if(!isNaN(v))d[k]=k==='stock'||k==='minStock'?Math.max(0,Math.round(v)):Math.max(0,v)}
     const key=d.barcode||d.sku||name.toLowerCase(),id=(d.barcode&&byBar.get(d.barcode))||(d.sku&&bySku.get(d.sku))||(name&&byNm.get(name.toLowerCase()))||null;
     if(seen.has(key)){Object.assign(seen.get(key).d,d);continue}const e={id,d};seen.set(key,e);out.push(e)}
@@ -1123,7 +1147,7 @@ $('#fI').addEventListener('submit',async e=>{e.preventDefault();if(!imp||!refs[i
   try{await pool(items,it=>put('products',nid('products'),{category:'',brand:'',koleksi:'',sku:'',barcode:'',unit:'Pcs',stock:0,minStock:0,cost:0,price:0,priceGrosir:0,...it.d,createdAt:now,updatedAt:now}),d=>{n=d;go2.textContent=`Menambahkan ${nf.format(d)}/${nf.format(items.length)}…`});
     dI.close();toast(`${nf.format(items.length)} produk baru ditambahkan`)}
   catch(x){go2.textContent=IMPP.new[3];fail(x);$('#iPrev').textContent=`Berhenti setelah ${nf.format(n)} produk. Impor lagi: produk yang sudah masuk akan dilewati.`}});
-const PCOLS=[['Nama','name'],['Kategori','category'],['Brand','brand'],['Koleksi','koleksi'],['SKU','sku'],['Barcode','barcode'],['Satuan','unit'],['Stok','stock'],['Stok minimum','minStock'],['Harga modal','cost'],['Harga jual','price'],['Harga grosir','priceGrosir']];
+const PCOLS=[['Nama','name'],['Kategori','category'],['Brand','brand'],['Koleksi','koleksi'],['SKU','sku'],['Barcode','barcode'],['Satuan','unit'],['Stok','stock'],['Stok minimum','minStock'],['Harga modal','cost'],['Harga jual','price'],['Harga grosir','priceGrosir'],['Tanggal kedaluwarsa','expiry']];
 const exportProducts=()=>{const C=PCOLS.filter(c=>canCost()||c[1]!=='cost');return D.products.length?saveFile(`produk-${today()}.csv`,toCSV(C.map(c=>c[0]),[...D.products].sort(byName).map(p=>C.map(c=>p[c[1]])))):toast('Belum ada produk untuk diekspor.')};
 $('#bExp').addEventListener('click',exportProducts);$('#lstExp').addEventListener('click',exportProducts);
 
